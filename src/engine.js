@@ -1,9 +1,10 @@
 const ACT=['John','Samuel','Kevin','Amarali','Miloe','Femke','Bert'];
 const NIGHT_OK=new Set(['John','Samuel','Kevin','Amarali','Miloe','Femke','X','Jan']);
-let OMODE='dag',BMODE='pr',HMODE='40';
+let OMODE='dag',BMODE='pr',HMODE='pr',RMODE='proef';
 const RES=c=>c==='O'||c==='V2'||c==='L2';
 const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='OOOOORR',BERTW='KOOOKRR';
-const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R'};
+const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R',P:'V2',Q:'L2'};
+const NTRAP=['VVNNNRR','QPVQRNN','NNRVKRR','QQPQVCR','PKQPQRC','QPKQPRR'],NT7='PQPQPRR',NBERT='KQPKQRR';
 const HOL={84:'2e Paasdag',113:'Koningsdag',122:'Hemelvaartsdag',133:'2e Pinksterdag'};
 const WORKC=new Set(['N','V','L','L+C','V+C','C','O','V2','L2']);
 const LATE=new Set(['L+C','V+C','C']);
@@ -12,20 +13,21 @@ function roster(nd,extra){
   const ro={};
   for(const n of ACT){ro[n]=[];for(let i=0;i<nd;i++)ro[n].push(DEC[BASE[n][i%182]]);}
   if(extra==='A')extra={n:1,from:0};
-  if(extra&&(extra.jan||extra.x24)){
+  const NW_=RMODE==='nieuw';
+  if(NW_||(extra&&(extra.jan||extra.x24))){extra=extra||{};
     const order=['John','Samuel','Kevin','Amarali','Miloe','Femke'];
     const J0=extra.jan==='all'?0:extra.jan,janOn=w=>extra.jan&&w*7>=J0, xOn=w=>extra.x24&&extra.n&&w*7>=extra.from;
     if(extra.jan)ro.Jan=Array(nd).fill('A');
     if(extra.x24&&extra.n)ro.X=Array(nd).fill('A');
-    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['Jan']:[]),...(xOn(w)?['X']:[])];if(mem.length===6)continue;
+    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['Jan']:[]),...(xOn(w)?['X']:[])];if(mem.length===6&&!NW_)continue;
       const L=mem.length;
-      mem.forEach((p,k)=>{const t=(k+w)%L,pat=t<6?TRAP[t]:TRES;for(let d=0;d<7&&w*7+d<nd;d++)ro[p][w*7+d]=DEC[pat[d]];});
-      for(let d=0;d<7&&w*7+d<nd;d++)ro.Bert[w*7+d]=DEC[BERTW[d]];}
+      mem.forEach((p,k)=>{const t=(k+w)%L,pat=NW_?(t<6?NTRAP[t]:NT7):(t<6?TRAP[t]:TRES);for(let d=0;d<7&&w*7+d<nd;d++)ro[p][w*7+d]=DEC[pat[d]];});
+      for(let d=0;d<7&&w*7+d<nd;d++)ro.Bert[w*7+d]=DEC[(NW_?NBERT:BERTW)[d]];}
     if(extra.x24&&extra.n)extra={...extra,n:extra.n-1,skipX:true};
   }
   if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.Yasmine=y;}
   if(extra&&extra.n){for(let k=0;k<extra.n;k++){const x=[];for(let i=0;i<nd;i++)x.push(i<extra.from?'A':(i%7<5?'O':'R'));const kk=k+(extra.skipX?1:0);ro[kk?'X'+(kk+1):'X']=x;}}
-  if(OMODE==='flex')for(const n of Object.keys(ro))if(n.startsWith('X'))ro[n]=ro[n].map((c,i)=>c==='O'&&!isWe(i)?(i%2?'L2':'V2'):c);
+  if(OMODE==='flex'||RMODE==='nieuw')for(const n of Object.keys(ro))if(n.startsWith('X')||(RMODE==='nieuw'&&n==='Yasmine'))ro[n]=ro[n].map((c,i)=>c==='O'&&!isWe(i)?(i%2?'L2':'V2'):c);
   if(BMODE!=='pr'&&ro.Bert)bertPlan(ro,nd);
   if(HMODE==='40')topUp(ro,nd);
   return ro;
@@ -102,7 +104,7 @@ function simulate(base,absent,o){
         if(cur==='R'&&(xw[n+'|'+Math.floor(i/7)]||0)>=o.maxExtra)continue;
         if(code==='N'&&!NIGHT_OK.has(n)&&!n.startsWith('X')&&n!=='Yasmine')continue;
         let ch=false;const nx=r[i+1];
-        if(code==='N'&&i+1<nd&&RES(nx)&&!isWe(i+1)){r[i+1]='R';ch=true;}
+        if(code==='N'&&i+1<nd&&RES(nx)&&!isWe(i+1)){r[i+1]='R';ch=true;}else if((code==='L+C'||code==='C')&&nx==='V2'){r[i+1]='L2';ch=true;}
         r[i]=code;
         const ok=restOk(r,i)&&consecOk(r,i)&&(code!=='N'||nightsOk(r,i));
         r[i]=cur;if(ch)r[i+1]=nx;
@@ -112,7 +114,7 @@ function simulate(base,absent,o){
         if(!best||pr<best.pr||(pr===best.pr&&load[n]<best.ld))best={pr,ld:load[n],n,src};
       }
       if(best){const r=ro[best.n];r[i]=code;
-        if(code==='N'&&i+1<nd&&RES(r[i+1])&&!isWe(i+1))r[i+1]='R';
+        if(code==='N'&&i+1<nd&&RES(r[i+1])&&!isWe(i+1))r[i+1]='R';else if((code==='L+C'||code==='C')&&r[i+1]==='V2')r[i+1]='L2';
         load[best.n]++;if(best.src==='R'){const k=best.n+'|'+Math.floor(i/7);xw[k]=(xw[k]||0)+1;}
         filled.push([s,best.n,best.src]);}
       else unf.push(s);
