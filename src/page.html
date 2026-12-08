@@ -240,7 +240,7 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 .td .lk{all:unset;cursor:pointer;font-weight:600;color:var(--acc);margin-right:4px}
 .tot{margin-top:16px}.toth{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.toth h3{margin:0}
 .tt{border-collapse:collapse;width:100%;font-size:13px}.tt th{font-size:11.5px;color:var(--mut);font-weight:500;text-align:left;padding:6px;border-bottom:1px solid var(--line)}
-.tt td{padding:6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right}.tt td.hi{background:var(--oB);color:var(--oT);font-weight:700}
+.tt td{padding:6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right}.tt td.zw{font-weight:700}.tt td.hi{background:var(--oB);color:var(--oT);font-weight:700}
 .tt tr.av td{font-weight:600;color:var(--mut);border-bottom:0}.tt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 .dd .x{all:unset;cursor:pointer;margin-left:auto;color:var(--mut);font-size:13px}
 .dd table{border-collapse:collapse;width:100%;font-size:13px}
@@ -262,7 +262,7 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 <p class="wn" id="wn"></p>
 <div class="tot"><div class="toth"><h3>Belasting per planner</h3><span class="seg2" id="totp"><button data-tp="v">deze 6 weken</button><button data-tp="h">week 1–26</button><button data-tp="a">hele periode (35 wk)</button></span></div>
 <div class="tw"><table class="tt" id="tt"></table></div>
-<p class="mut" style="font-size:12px;margin:6px 0 0">Consignatie = waakdienst: avondwaak ma–vr 19–23 (bij L+C of V+C) en weekend-waak 07–23. Telt het rooster na het opvullen van gaten in dit scenario. Oranje = flink boven het gemiddelde. *Gemiddelde zonder wie ziek of met verlof is; nachten zonder Bert.</p></div>
+<p class="mut" style="font-size:12px;margin:6px 0 0">Consignatie = waakdienst: avondwaak ma–vr 19–23 (bij L+C of V+C) en weekend-waak 07–23. Telt het rooster na het opvullen van gaten in dit scenario. Bert draait geen nachten en daarom meer late diensten en consignatie, net als in het proefrooster. Eerlijk vergelijken doe je daarom met <b>nacht + consignatie</b>. Oranje = flink boven het gemiddelde op die kolom, weekenden, diensten of extra komen. *Gemiddelde zonder wie ziek of met verlof is; nachten zonder Bert.</p></div>
 <div class="lg"><span><i class="k-N">N</i>nacht</span><span><i class="k-V">V</i>vroeg</span><span><i class="k-LC">L+C</i>laat + avondwaak</span><span><i class="k-W">W</i>weekend-waak</span><span><i class="k-O">O</i>zelf te bepalen</span><span><i class="k-Z">Z</i>ziek</span><span><i class="k-VL">VL</i>verlof</span><span><i style="outline:2px solid #d4537e;outline-offset:-2px"></i>overgenomen</span><span><i style="background:var(--o);border-radius:50%;width:14px;height:14px;color:#1d1300">+</i>op vrije dag</span><span><i style="background:var(--r);color:#fff">N</i>blijft open</span></div>
 </div>
 
@@ -632,12 +632,12 @@ function totals(){const [a,b]=TP==='v'?[w0*7,Math.min(NW,w0+PG)*7]:TP==='h'?[0,1
       if(c==='L+C'||c==='V+C'||(c==='C'&&!W))cw++;if(c==='C'&&W)cwe++;
       if(WORKC.has(c)&&!(c==='O'&&W)){wd++;if(i%7>=5)we.add(Math.floor(i/7));}
       if(res[i]&&res[i].filled.some(f=>f[1]===n&&f[2]==='R'))vr++;});
-    return {n,N,cw,cwe,c:cw+cwe,u:cw*4+cwe*16,we:we.size,wd,vr,z};});
+    return {n,N,cw,cwe,c:cw+cwe,u:cw*4+cwe*16,zw:N+cw+cwe,we:we.size,wd,vr,z};});
   const act=rows.filter(r=>r.wd>0&&!r.z),avg=k=>{const g=act.filter(r=>k!=='N'||r.n!=='Bert');return g.reduce((t,r)=>t+r[k],0)/Math.max(1,g.length);};
-  const K=[['N','Nachten'],['cw','Avondwaak ma–vr'],['cwe','Weekend-waak'],['c','Consignatie totaal'],['u','Consignatie-uren'],['we','Weekenden gewerkt'],['wd','Diensten totaal'],['vr','Extra op vrije dag']];
-  const hi=(r,k)=>{const m=avg(k);return r.wd>0&&m>0&&r[k]>=m*1.25&&r[k]-m>=2;};
+  const K=[['N','Nachten'],['cw','Avondwaak ma–vr'],['cwe','Weekend-waak'],['c','Consignatie totaal'],['u','Consignatie-uren'],['zw','Nacht + consignatie'],['we','Weekenden gewerkt'],['wd','Diensten totaal'],['vr','Extra op vrije dag']];
+  const FL=new Set(['zw','we','wd','vr']);const hi=(r,k)=>{if(!FL.has(k))return false;const m=avg(k);return r.wd>0&&m>0&&r[k]>=m*1.25&&r[k]-m>=2;};
   let h='<thead><tr><th>Planner</th>'+K.map(([,l])=>`<th class="n">${l}</th>`).join('')+'<th class="n">Ziek / verlof (dagen)</th></tr></thead><tbody>';
-  for(const r of rows)h+=`<tr><td><span class="dot" style="background:${COL[r.n]||'#999'}"></span>${nmN(r.n)}</td>`+K.map(([k])=>`<td class="n${hi(r,k)?' hi':''}">${r[k]}</td>`).join('')+`<td class="n mut">${r.z||''}</td></tr>`;
+  for(const r of rows)h+=`<tr><td><span class="dot" style="background:${COL[r.n]||'#999'}"></span>${nmN(r.n)}</td>`+K.map(([k])=>`<td class="n${hi(r,k)?' hi':''}${k==='zw'?' zw':''}">${r[k]}</td>`).join('')+`<td class="n mut">${r.z||''}</td></tr>`;
   h+=`<tr class="av"><td title="Zonder planners met ziekte of verlof in deze periode; nachten zonder Bert">Gemiddeld*</td>`+K.map(([k])=>`<td class="n">${nl(avg(k))}</td>`).join('')+'<td></td></tr>';
   document.getElementById('tt').innerHTML=h+'</tbody>';
   document.querySelectorAll('#totp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tp===TP));}
