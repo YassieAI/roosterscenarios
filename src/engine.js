@@ -1,5 +1,5 @@
-const ACT=['P1','P2','P3','P4','P5','P6','P7'];
-const NIGHT_OK=new Set(['P1','P2','P3','P4','P5','P6','X','P8']);
+const ACT=['John','Samuel','Kevin','Amarali','Miloe','Femke','Bert'];
+const NIGHT_OK=new Set(['John','Samuel','Kevin','Amarali','Miloe','Femke','X','Jan']);
 let OMODE='dag';
 const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='OOOOORR',BERTW='KOOOKRR';
 const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R'};
@@ -12,17 +12,17 @@ function roster(nd,extra){
   for(const n of ACT){ro[n]=[];for(let i=0;i<nd;i++)ro[n].push(DEC[BASE[n][i%182]]);}
   if(extra==='A')extra={n:1,from:0};
   if(extra&&(extra.jan||extra.x24)){
-    const order=['P1','P2','P3','P4','P5','P6'];
+    const order=['John','Samuel','Kevin','Amarali','Miloe','Femke'];
     const J0=extra.jan==='all'?0:extra.jan,janOn=w=>extra.jan&&w*7>=J0, xOn=w=>extra.x24&&extra.n&&w*7>=extra.from;
-    if(extra.jan)ro.P8=Array(nd).fill('A');
+    if(extra.jan)ro.Jan=Array(nd).fill('A');
     if(extra.x24&&extra.n)ro.X=Array(nd).fill('A');
-    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['P8']:[]),...(xOn(w)?['X']:[])];if(mem.length===6)continue;
+    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['Jan']:[]),...(xOn(w)?['X']:[])];if(mem.length===6)continue;
       const L=mem.length;
       mem.forEach((p,k)=>{const t=(k+w)%L,pat=t<6?TRAP[t]:TRES;for(let d=0;d<7&&w*7+d<nd;d++)ro[p][w*7+d]=DEC[pat[d]];});
-      for(let d=0;d<7&&w*7+d<nd;d++)ro.P7[w*7+d]=DEC[BERTW[d]];}
+      for(let d=0;d<7&&w*7+d<nd;d++)ro.Bert[w*7+d]=DEC[BERTW[d]];}
     if(extra.x24&&extra.n)extra={...extra,n:extra.n-1,skipX:true};
   }
-  if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.P9=y;}
+  if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.Yasmine=y;}
   if(extra&&extra.n){for(let k=0;k<extra.n;k++){const x=[];for(let i=0;i<nd;i++)x.push(i<extra.from?'A':(i%7<5?'O':'R'));const kk=k+(extra.skipX?1:0);ro[kk?'X'+(kk+1):'X']=x;}}
   return ro;
 }
@@ -77,7 +77,7 @@ function simulate(base,absent,o){
         const r=ro[n],cur=r[i];
         if(cur!=='O'&&cur!=='R')continue;
         if(cur==='R'&&(xw[n+'|'+Math.floor(i/7)]||0)>=o.maxExtra)continue;
-        if(code==='N'&&!NIGHT_OK.has(n)&&!n.startsWith('X')&&n!=='P9')continue;
+        if(code==='N'&&!NIGHT_OK.has(n)&&!n.startsWith('X')&&n!=='Yasmine')continue;
         let ch=false;
         if(code==='N'&&i+1<nd&&r[i+1]==='O'&&!isWe(i+1)){r[i+1]='R';ch=true;}
         r[i]=code;

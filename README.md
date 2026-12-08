@@ -2,7 +2,7 @@
 
 Rekenpagina voor het proefrooster Fieldforce (week 1–26 van 2027, plus de zomer). Je kiest wie er ziek is of verlof heeft, en de pagina laat zien welke dagen onder de minimale bezetting zakken, wie er moet inspringen en wat een extra planner oplevert.
 
-Eerste versie. Alle namen zijn geanonimiseerd (P1 t/m P9). P8 is de langdurig zieke planner, P9 is de planner die de pagina maakt, P7 draait geen nachten.
+Eerste versie. Bevat de namen van de planners.
 
 ## Bestanden
 
@@ -26,5 +26,5 @@ Eerste versie. Alle namen zijn geanonimiseerd (P1 t/m P9). P8 is de langdurig zi
 - Elke dag minimaal 1 planner op nacht, vroeg, laat + avondwaak (weekend: nacht en waak).
 - Dagplanners (O): minimaal 1, gewenst 2. Een O-dag na een waakdienst begint om 10:00.
 - Gaten worden gevuld met eerst een O-dag, dan iemand die vrij is (max. 1 extra dienst per persoon per week).
-- 11 uur rust tussen diensten (waakdienst telt mee), max. 7 werkdagen en 5 nachten achter elkaar. P7 draait geen nachten.
+- 11 uur rust tussen diensten (waakdienst telt mee), max. 7 werkdagen en 5 nachten achter elkaar. Bert draait geen nachten.
 - Week 1 = week 1 van 2027. Feestdagen rekenen als weekenddag.
