@@ -424,6 +424,7 @@ function roster(nd,extra){
   }
   if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.Yasmine=y;}
   if(extra&&extra.n){for(let k=0;k<extra.n;k++){const x=[];for(let i=0;i<nd;i++)x.push(i<extra.from?'A':(i%7<5?'O':'R'));const kk=k+(extra.skipX?1:0);ro[kk?'X'+(kk+1):'X']=x;}}
+  if(OMODE==='flex')for(const n of Object.keys(ro))if(n.startsWith('X'))ro[n]=ro[n].map((c,i)=>c==='O'&&!isWe(i)?(i%2?'L2':'V2'):c);
   if(BMODE!=='pr'&&ro.Bert)bertPlan(ro,nd);
   if(HMODE==='40')topUp(ro,nd);
   return ro;
@@ -495,18 +496,18 @@ function simulate(base,absent,o){
         if(!RES(cur)&&cur!=='R')continue;
         if(cur==='R'&&(xw[n+'|'+Math.floor(i/7)]||0)>=o.maxExtra)continue;
         if(code==='N'&&!NIGHT_OK.has(n)&&!n.startsWith('X')&&n!=='Yasmine')continue;
-        let ch=false;
-        if(code==='N'&&i+1<nd&&r[i+1]==='O'&&!isWe(i+1)){r[i+1]='R';ch=true;}
+        let ch=false;const nx=r[i+1];
+        if(code==='N'&&i+1<nd&&RES(nx)&&!isWe(i+1)){r[i+1]='R';ch=true;}
         r[i]=code;
         const ok=restOk(r,i)&&consecOk(r,i)&&(code!=='N'||nightsOk(r,i));
-        r[i]=cur;if(ch)r[i+1]='O';
+        r[i]=cur;if(ch)r[i+1]=nx;
         if(!ok)continue;
         const src=RES(cur)?'O':'R';
         const pr=W?(src==='O'?0:1):(src==='O'&&dcount-1>=o.dNorm?0:(src==='R'?1:2));
         if(!best||pr<best.pr||(pr===best.pr&&load[n]<best.ld))best={pr,ld:load[n],n,src};
       }
       if(best){const r=ro[best.n];r[i]=code;
-        if(code==='N'&&i+1<nd&&r[i+1]==='O'&&!isWe(i+1))r[i+1]='R';
+        if(code==='N'&&i+1<nd&&RES(r[i+1])&&!isWe(i+1))r[i+1]='R';
         load[best.n]++;if(best.src==='R'){const k=best.n+'|'+Math.floor(i/7);xw[k]=(xw[k]||0)+1;}
         filled.push([s,best.n,best.src]);}
       else unf.push(s);
