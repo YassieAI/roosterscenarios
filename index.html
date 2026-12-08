@@ -191,7 +191,8 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <div class="br"><span class="bl">Trap</span><span class="seg2" id="dsg"><button data-dr="0">zoals proefrooster (elk kwartaal opnieuw)</button><button data-dr="1">doorlopend</button></span><span class="mut">Doorlopend: de trap van 6 weken loopt door over de kwartaalgrens, zodat nachten en weekenden gelijk verdeeld worden.</span></div>
 <div class="br"><span class="bl">Precieze weken</span><span class="per2">Jan terug vanaf week <input id="jw" type="number" min="2" max="35" aria-label="Jan terug vanaf week"></span><span class="per2">Yasmine werkt t/m week <input id="yw" type="number" min="0" max="35" aria-label="Yasmine werkt tot en met week"></span><span class="per2" id="xwrap">extra planner vanaf week <input id="xw" type="number" min="1" max="35" value="1" aria-label="extra planner vanaf week"></span></div>
 <div class="br"><span class="bl">Extra planner inzetten als</span><span class="mut" id="xtxt"></span></div>
-<div class="br"><span class="bl">O-diensten per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span><span class="mut">Wie geen O-dienst meer heeft, doet die dag ander werk (AW): telt mee voor de 40 uur, maar is niet inzetbaar voor de planning.</span></div>
+<div class="br"><span class="bl">O-diensten per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span></div>
+<div class="br"><span class="bl">Weggevallen O-dienst wordt</span><span class="seg2" id="cmsg"><button data-cm="v2">2e vroeg / 2e laat</button><button data-cm="pj">ander werk</button></span><span class="mut" id="cmtxt"></span></div>
 </div></details>
 </div>
 </div>
@@ -573,9 +574,10 @@ const PEOPLE=['John','Samuel','Kevin','Amarali','Miloe','Femke','Bert'];
 
 const roster0=roster,sim0=simulate;
 const OSTD=[3,3,4,2,2];let OCAP=OSTD.slice();
+let CAPM='v2';
 const CAPORD=['Bert','Femke','Miloe','Amarali','Kevin','Samuel','John','Jan'];
 roster=(nd,e)=>{const r=roster0(nd,e);if(OMODE==='off')for(const n in r)r[n]=r[n].map(c=>c==='O'?'R':c);
-  if(OCAP.some((v,k)=>v<OSTD[k]))for(let i=0;i<nd;i++){const d=i%7;if(d>4||(i in HOL))continue;const os0=CAPORD.filter(n=>r[n]&&r[n][i]==='O'),sh=Math.floor(i/7)%Math.max(1,os0.length),os=[...os0.slice(sh),...os0.slice(0,sh)];let extra=os.length-OCAP[d];for(const n of os){if(extra<=0)break;r[n][i]='PJ';extra--;}}
+  if(OCAP.some((v,k)=>v<OSTD[k]))for(let i=0;i<nd;i++){const d=i%7;if(d>4||(i in HOL))continue;const os0=CAPORD.filter(n=>r[n]&&r[n][i]==='O'),sh=Math.floor(i/7)%Math.max(1,os0.length),os=[...os0.slice(sh),...os0.slice(0,sh)];let extra=os.length-OCAP[d];for(const n of os){if(extra<=0)break;const pv=i>0?r[n][i-1]:'R';r[n][i]=CAPM==='pj'?'PJ':(['L+C','C','V+C','L2'].includes(pv)?'L2':(i%2?'L2':'V2'));extra--;}}
   return r;};
 simulate=(r,a,o)=>sim0(r,a,OMODE==='dag'?o:{...o,dHard:0,dNorm:0});
 const DEF={N:1,V:1,L:1,C:1,W:1,dHard:0,dNorm:1,maxExtra:1};let O=Object.assign({},DEF);
@@ -598,7 +600,7 @@ const exKey=(n,f,y,m=x24,j=jw)=>(n||y||j)?`n${n}f${f}y${y}m${m&&n?1:0}j${j===-1?
 const janWk=(e,w)=>{const p=parseEx(e);return !!(p&&p!=='A'&&p.jan&&(p.jan==='all'||w*7>=p.jan));};
 const nX=(e,w)=>{const p=parseEx(e);if(!p)return 0;if(p==='A')return 1;return (w*7>=p.from?p.n:0)+(w*7<p.ys?1:0);};
 const xName=n=>n==='X'?'Extra 1':'Extra '+n.slice(1);
-function run(e){const k=JSON.stringify([e,A,O,OMODE,OCAP,BMODE,HMODE,RMODE,DOOR]);if(memo.has(k))return memo.get(k);const ab={};for(const x of A)ab[x.p]=(ab[x.p]||[]).concat(rg(x.a,Math.min(x.b,ND)));const r=simulate(roster(ND,parseEx(e)),ab,O);if(memo.size>80)memo.clear();memo.set(k,r);return r;}
+function run(e){const k=JSON.stringify([e,A,O,OMODE,OCAP,CAPM,BMODE,HMODE,RMODE,DOOR]);if(memo.has(k))return memo.get(k);const ab={};for(const x of A)ab[x.p]=(ab[x.p]||[]).concat(rg(x.a,Math.min(x.b,ND)));const r=simulate(roster(ND,parseEx(e)),ab,O);if(memo.size>80)memo.clear();memo.set(k,r);return r;}
 const avail=(w,e)=>{const pe=parseEx(e);const total=7+nX(e,w)+(janWk(e,w)?1:0);let mn=total;for(let d=0;d<7;d++){const i=w*7+d;let n=total;for(const p of PEOPLE)if(A.some(x=>x.p===p&&i>=x.a&&i<x.b))n--;mn=Math.min(mn,n);}return mn;};
 function zmin(){const v=s6('').filter(r=>vd(r)[0]==='Voldoende').map(r=>r.av);return v.length?Math.min(...v):8;}
 const zone=n=>{const m=zmin();return n>=m?'groen':n===m-1?'oranje':'rood';};
@@ -679,7 +681,7 @@ function rooster(){
   document.getElementById('wn').innerHTML=`<b>In deze weken:</b> ${S.rood} ${S.rood===1?'dag':'dagen'} in de gevarenzone, ${S.oranje} kwetsbaar. `+(bits.join(' ')||'Alles is bezet zonder extra inzet.');
 }
 const s6c={};const comb=(arr,k)=>k===0?[[]]:arr.flatMap((x,i)=>comb(arr.slice(i+1),k-1).map(c=>[x,...c]));
-function s6(e){const k=e+OMODE+BMODE+HMODE+RMODE+DOOR+OCAP+JSON.stringify(O);if(s6c[k])return s6c[k];const allD=rg(0,182),out=[];for(let k=0;k<4;k++){let n=0,t={r:0,o:0,ux:0};for(const c of comb(PEOPLE,k)){const ab={};for(const p of c)ab[p]=allD;const S=summ(simulate(roster(182,e||null),ab,O).res);n++;t.r+=S.rood;t.o+=S.oranje;t.ux+=S.uitR;}out.push({av:7-k,r:t.r/n/1.82,o:t.o/n/1.82,ux:t.ux/n/26});}return s6c[k]=out;}
+function s6(e){const k=e+OMODE+CAPM+BMODE+HMODE+RMODE+DOOR+OCAP+JSON.stringify(O);if(s6c[k])return s6c[k];const allD=rg(0,182),out=[];for(let k=0;k<4;k++){let n=0,t={r:0,o:0,ux:0};for(const c of comb(PEOPLE,k)){const ab={};for(const p of c)ab[p]=allD;const S=summ(simulate(roster(182,e||null),ab,O).res);n++;t.r+=S.rood;t.o+=S.oranje;t.ux+=S.uitR;}out.push({av:7-k,r:t.r/n/1.82,o:t.o/n/1.82,ux:t.ux/n/26});}return s6c[k]=out;}
 const vd=r=>r.r>=20?['Niet af te dekken','rB','rT']:r.r>=2?['Alleen met overwerk','rB','rT']:r.o>=30?['Kwetsbaar','oB','oT']:['Voldoende','gB','gT'];
 let thrDone=false;
 function minbez(){
@@ -728,7 +730,7 @@ function builder(){
   document.querySelectorAll('#jsg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===jw));document.getElementById('jw').value=jw>0?jw+1:'';
   document.getElementById('ocap').innerHTML=['Ma','Di','Wo','Do','Vr'].map((d,k)=>`<label>${d}<input type="number" min="0" max="${OSTD[k]}" value="${OCAP[k]}" data-cap="${k}" class="${OCAP[k]<OSTD[k]?'chg':''}" aria-label="maximaal aantal O-mensen op ${d}"></label>`).join('');
   {const s=OCAP.join()===OSTD.join()?'std':OCAP.every(v=>v===OCAP[0])?String(OCAP[0]):'';document.querySelectorAll('#ocp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cp===s));}
-  document.querySelectorAll('#osg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===OMODE));document.querySelectorAll('#dsg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.dr==='1')===DOOR));document.querySelectorAll('#rsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===RMODE));document.querySelectorAll('.only-proef').forEach(x=>x.style.display=RMODE==='nieuw'?'none':'');document.querySelectorAll('#bsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===BMODE));
+  document.querySelectorAll('#osg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===OMODE));document.querySelectorAll('#cmsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cm===CAPM));document.getElementById('cmtxt').textContent=CAPM==='pj'?'Ander werk (AW): telt mee voor de 40 uur, maar niet inzetbaar voor de planning.':'Vaste tijden (07–15:30 of 10:30–19): telt mee voor de 40 uur en is inzetbaar als reserve bij uitval.';document.querySelectorAll('#dsg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.dr==='1')===DOOR));document.querySelectorAll('#rsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===RMODE));document.querySelectorAll('.only-proef').forEach(x=>x.style.display=RMODE==='nieuw'?'none':'');document.querySelectorAll('#bsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===BMODE));
   
   document.getElementById('xn').textContent=nx;document.querySelectorAll('#xsg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.xn===nx));document.getElementById('xwrap').style.display=nx?'':'none';document.getElementById('xw').value=xw+1;document.getElementById('xtxt').innerHTML=nx?`<span class="seg2" id="xmode"><button data-m="0" aria-pressed="${!x24}">dagreserve</button><button data-m="1" aria-pressed="${x24}">in 24x7-rooster</button></span>`:'kies eerst een extra planner';
 }
@@ -739,6 +741,7 @@ document.getElementById('sam').addEventListener('click',e=>{
   const jb=e.target.closest('[data-j]');if(jb){jw=+jb.dataset.j;all();return;}
   const ob=e.target.closest('[data-o]');if(ob){OMODE=ob.dataset.o;all();return;}
   const bb=e.target.closest('[data-bm]');if(bb){BMODE=bb.dataset.bm;all();return;}
+  const cb=e.target.closest('[data-cm]');if(cb){CAPM=cb.dataset.cm;all();return;}
   const db=e.target.closest('[data-dr]');if(db){DOOR=db.dataset.dr==='1';all();return;}
   const rb=e.target.closest('[data-rm]');if(rb){RMODE=rb.dataset.rm;all();return;}
   const mb=e.target.closest('[data-m]');if(mb){x24=mb.dataset.m==='1';all();return;}
@@ -757,7 +760,7 @@ const DESC={leeg:'Jan is ziek t/m week 13 (Q1) en draait vanaf week 14 weer mee 
 let PSEL={'3a':['Kevin'],'3b':['Femke','Bert'],'4':['Femke','Bert']};
 const NPL=['John','Samuel','Kevin','Amarali','Miloe','Femke'];
 const TIT={leeg:'Jan ziek, beter na Q1',['3a']:'Kevin ziek (nachtplanner)',['3b']:'Femke en Bert ziek',['4']:'Femke en Bert ziek + verlof',zA:'Zomer: 3 tegelijk op vakantie',zB:'Zomer: max. 2 tegelijk op vakantie'};
-function runAbs(abs,e){const k=JSON.stringify(['ov',e,abs,O,OMODE,OCAP,BMODE,HMODE,RMODE,DOOR]);if(memo.has(k))return memo.get(k);const ab={};for(const x of abs)ab[x.p]=(ab[x.p]||[]).concat(rg(x.a,Math.min(x.b,ND)));const r=simulate(roster(ND,parseEx(e)),ab,O);memo.set(k,r);return r;}
+function runAbs(abs,e){const k=JSON.stringify(['ov',e,abs,O,OMODE,OCAP,CAPM,BMODE,HMODE,RMODE,DOOR]);if(memo.has(k))return memo.get(k);const ab={};for(const x of abs)ab[x.p]=(ab[x.p]||[]).concat(rg(x.a,Math.min(x.b,ND)));const r=simulate(roster(ND,parseEx(e)),ab,O);memo.set(k,r);return r;}
 
 function applyPsel(){const [n]=PSEL['3a'],[a,b]=PSEL['3b'],[c,d]=PSEL['4'];
   PRE.find(p=>p.id==='3a').abs=[{p:n,t:'Z',a:wd(2),b:wd(8)}];
