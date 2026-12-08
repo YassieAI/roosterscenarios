@@ -232,6 +232,12 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 #vs li button{all:unset;cursor:pointer;color:var(--acc);font-weight:600;margin-right:6px}
 .dd{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
 .dd h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dd h4{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.wadv{font-size:13px;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--oB);color:var(--oT)}
+.td{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.td li{padding:7px 10px;border-radius:8px;border-left:3px solid var(--line);background:var(--pan)}
+.td li.t-r{border-left-color:var(--r)}.td li.t-o{border-left-color:var(--o)}.td li.t-u{border-left-color:var(--ruBar,#1d9e95)}
+.td .lk{all:unset;cursor:pointer;font-weight:600;color:var(--acc);margin-right:4px}
 .dd .x{all:unset;cursor:pointer;margin-left:auto;color:var(--mut);font-size:13px}
 .dd table{border-collapse:collapse;width:100%;font-size:13px}
 .dd td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -596,6 +602,20 @@ const verdictTxt=r=>vd(r)[0].toLowerCase();
 let pick=null;
 const CODEN={N:'nacht (23–07)',V:'vroeg (07–15:30)','L+C':'laat + avondwaak (10:30–23)',L:'laat (10:30–19)',C:'avondwaak (19–23)',W:'weekend-waak (07–23)','V+C':'vroeg + avondwaak',O:'O-dienst (zelf te bepalen)',R:'vrij'};
 const nmN=n=>n.startsWith('X')?xName(n):n;
+const SLB={N:'Nacht',V:'Vroeg',L:'Laat',C:'Avondwaak',W:'Weekend-waak'};
+function todo(i){const r=res[i],we=isWe(i),items=[];
+  for(const u of r.unf){const o=suggest(i,u);items.push(`<li class="t-r"><b>${SLB[u]} staat open.</b> ${o.length?o.map((x,k)=>(k?'Of: ':'')+x.txt).join('<br>'):'Niemand kan inspringen zonder een regel te breken: inhuur of overwerk nodig.'}</li>`);}
+  for(const f of r.filled){if(f[2]!=='R')continue;const used=new Set(r.filled.map(x=>x[1])),o=suggest(i,f[0]).filter(x=>!used.has(x.n)&&!used.has(x.b)&&x.sc<0.5),spare=r.D>O.dNorm;
+    items.push(`<li class="t-o"><b>${nmN(f[1])} komt op een vrije dag</b> voor ${SLN[f[0]]}. ${o.length?(spare?'Beter: ':'Alternatief (kost een O-dienst): ')+o[0].txt+'.':'Geen oplossing zonder vrije dag; spreek compensatie af.'}</li>`);}
+  if(!we&&r.D<O.dNorm){const w=Math.floor(i/7),dr=rg(w*7,w*7+5).filter(j=>j!==i&&res[j]&&!isWe(j)&&res[j].D>O.dNorm).sort((a,b)=>res[b].D-res[a].D);
+    items.push(`<li class="t-${r.D<O.dHard?'r':'o'}"><b>${r.D?'Maar '+r.D+' O-dienst':'Geen O-dienst'}</b> (gewenst ${O.dNorm}). ${dr.length?`Schuif een O-dienst van ${DN[dr[0]%7].toLowerCase()} (${res[dr[0]].D} O-diensten) naar deze dag.`:'Vraag iemand met een vrije dag, of zet een extra planner op deze dag.'}</li>`);}
+  if(!we&&r.D>=O.dNorm+2)items.push(`<li class="t-u"><b>${r.D-O.dNorm} O-dienst${r.D-O.dNorm>1?'en':''} meer dan nodig.</b> Hier is ruimte: plan verlof, cursus of overleg op deze dag.</li>`);
+  const w=Math.floor(i/7),wk=rg(w*7,w*7+7).filter(j=>j!==i&&res[j]&&res[j].col!=='groen');
+  const wd=rg(w*7,w*7+7).filter(j=>res[j]),vr=wd.reduce((t,j)=>t+res[j].filled.filter(f=>f[2]==='R').length,0),op=wd.reduce((t,j)=>t+res[j].unf.length,0),vl=[...new Set(A.filter(x=>x.t==='VL'&&x.a<w*7+7&&x.b>w*7).map(x=>x.p))];
+  const adv=(vr||op)?`<p class="wadv"><b>Advies week ${w+1}:</b> ${op?op+' dienst'+(op>1?'en':'')+' open':''}${op&&vr?', ':''}${vr?vr+'× iemand op een vrije dag':''}. ${vl.length?`Kijk of het verlof van ${vl.join(' en ')} kan schuiven, of zet een extra planner in.`:'Zet voor deze week een extra planner in, of schuif verlof van collega\'s die week weg.'}</p>`:'';
+  let h=`<h4>Deze dag</h4>`+(items.length?`<ul class="td">${items.join('')}</ul>`:'<p class="mut">Alles bezet volgens het rooster. Niets nodig.</p>');
+  h+=`<h4>Rest van week ${w+1}</h4>`+adv+(wk.length?`<ul class="td">${wk.map(j=>`<li class="t-${res[j].col==='rood'?'r':'o'}"><button class="lk" data-day="${j}">${DN[j%7]} ${new Date(2027,0,4+j).getDate()}-${new Date(2027,0,4+j).getMonth()+1}</button> ${why(res[j])}</li>`).join('')}</ul>`:'<p class="mut">De andere dagen zijn in orde.</p>');
+  return h+'<p class="mut" style="margin-top:8px">Klik op een vakje van een planner om hem vanaf hier ziek te zetten of verlof te geven.</p>';}
 function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.i]){el.hidden=true;return;}el.hidden=false;
   const i=pick.i,r=res[i],names=Object.keys(ro),we=isWe(i),dt=new Date(2027,0,4+i);
   const pl={groen:['Voldoende','gB','gT'],oranje:['Kwetsbaar','oB','oT'],rood:['Onder minimum','rB','rT']}[r.col];
@@ -611,13 +631,14 @@ function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.
     right=`<p><b>${nmN(n)}</b> · ${c==='A'?(x&&x.t==='VL'?'verlof':'ziek'):CODEN[c==='C'&&we?'W':c]||c}</p>`;
     if(c!=='A'&&b!==c)right+=`<p class="mut">Volgens het proefrooster: ${CODEN[b==='C'&&we?'W':b]||b}. Het model heeft dit aangepast om een gat te vullen.</p>`;
     if(PEOPLE.includes(n))right+=`<div class="act">${c==='A'?`<button data-act="weg" data-p="${n}">${n} weer beschikbaar</button>`:`<button data-act="ziek" data-p="${n}">${n} ziek vanaf hier</button><button data-act="ziek6" data-p="${n}">6 weken ziek vanaf hier</button><button data-act="vl" data-p="${n}">week verlof</button>`}</div>`;}
-  else right='<p class="mut">Klik op een vakje van een planner om te zien wat hij die dag doet, of zet hem vanaf hier ziek.</p>';
-  const sug=r.unf.map(u=>{const o=suggest(i,u);return `<li><b>${({N:'Nacht',V:'Vroeg',L:'Laat',C:'Avondwaak',W:'Weekend-waak'})[u]} open.</b> ${o.length?'Mogelijk: '+o.map(x=>x.txt).join(' · of ')+'.':'Niemand kan zonder grote overtreding inspringen: inhuur of overwerk nodig.'}</li>`;}).join('');
-  el.innerHTML=`<div><h3>${DN[i%7]} ${dt.getDate()}-${dt.getMonth()+1} · week ${Math.floor(i/7)+1}${i in HOL?' · '+HOL[i]:''}<span class="vb" style="background:var(--${pl[1]});color:var(--${pl[2]})">${pl[0]}</span></h3><table>${rows}<tr><td>Afwezig</td><td>${off.join(', ')}</td></tr></table>${sug?`<h3 style="margin-top:12px">Voorstel om op te vullen</h3><ul class="sg">${sug}</ul>`:''}</div><div><h3>${pick.n?'Planner':'Wat kun je doen?'}<button class="x" data-act="close" aria-label="Sluiten">sluiten ✕</button></h3>${right}</div>`;
+  else right=todo(i);
+  const sug='';
+  el.innerHTML=`<div><h3>${DN[i%7]} ${dt.getDate()}-${dt.getMonth()+1} · week ${Math.floor(i/7)+1}${i in HOL?' · '+HOL[i]:''}<span class="vb" style="background:var(--${pl[1]});color:var(--${pl[2]})">${pl[0]}</span></h3><table>${rows}<tr><td>Afwezig</td><td>${off.join(', ')}</td></tr></table></div><div><h3>${pick.n?'Planner':'Wat kun je doen?'}<button class="x" data-act="close" aria-label="Sluiten">sluiten ✕</button></h3>${right}</div>`;
   document.querySelectorAll('#rg .pick').forEach(e=>e.classList.remove('pick'));
   const sel=pick.n?document.querySelector(`#rg td[data-i="${i}"][data-n="${pick.n}"]`):document.querySelector(`#rg th[data-i="${i}"]`);if(sel)sel.classList.add('pick');}
 document.getElementById('rg').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(!c)return;pick={i:+c.dataset.i,n:c.dataset.n||null};dayDetail();});
-document.getElementById('dd').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,p=b.dataset.p,i=pick&&pick.i;
+document.getElementById('dd').addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-day]');if(!b)return;const a=b.dataset.day!=null?'day':b.dataset.act,p=b.dataset.p,i=pick&&pick.i;
+  if(a==='day'){pick={i:+b.dataset.day,n:null};dayDetail();return;}
   if(a==='close'){pick=null;dayDetail();document.querySelectorAll('#rg .pick').forEach(e=>e.classList.remove('pick'));return;}
   if(a==='ziek')A.push({p,t:'Z',a:i,b:ND});else if(a==='ziek6')A.push({p,t:'Z',a:i,b:Math.min(ND,i+42)});else if(a==='vl'){const s=Math.floor(i/7)*7;A.push({p,t:'VL',a:s,b:s+7});}else if(a==='weg'){A=A.filter(x=>!(x.p===p&&i>=x.a&&i<x.b));}
   preS.clear();all();});
@@ -637,12 +658,12 @@ function tryPut(n,i,code){const r=ro[n],old=r[i];r[i]=code;const g=minGap(r,i),c
   return {sc,iss};}
 function suggest(i,s){const code=FILL[s],names=Object.keys(ro),out=[];
   for(const n of names){const c=ro[n][i];if(c==='A')continue;
-    if(c==='O'||c==='R'){const t=tryPut(n,i,code);if(t)out.push({sc:t.sc+(c==='R'?0.5:0),txt:`<b>${nmN(n)}</b> ${c==='R'?'komt op een vrije dag':'zet zijn O-dienst om'}`+(t.iss.length?` <span class="mut">(${t.iss.join(', ')})</span>`:'')});continue;}
+    if(c==='O'||c==='R'){const t=tryPut(n,i,code);if(t)out.push({n,sc:t.sc+(c==='R'?0.5:0),txt:`<b>${nmN(n)}</b> ${c==='R'?'komt op een vrije dag':'zet zijn O-dienst om'}`+(t.iss.length?` <span class="mut">(${t.iss.join(', ')})</span>`:'')});continue;}
     const own=c==='C'&&isWe(i)?'C':c;if(!['N','V','L+C','C','L'].includes(own)||own===code)continue;
     const old=ro[n][i];ro[n][i]=code;const a=tryPut(n,i,code);
     let best=null;if(a&&a.sc===0)for(const q of names){const cq=ro[q][i];if(q===n||(cq!=='O'&&cq!=='R'))continue;const b=tryPut(q,i,own);if(b&&b.sc===0){best=q;break;}}
     ro[n][i]=old;
-    if(best)out.push({sc:0.3,txt:`Ruil: <b>${nmN(n)}</b> draait ${SLN2[s]}, <b>${nmN(best)}</b> neemt zijn ${CODEN[own]||own} over <span class="mut">(geen regel gebroken)</span>`});}
+    if(best)out.push({n,b:best,sc:0.3,txt:`Ruil: <b>${nmN(n)}</b> draait ${SLN2[s]}, <b>${nmN(best)}</b> neemt zijn ${CODEN[own]||own} over <span class="mut">(geen regel gebroken)</span>`});}
   out.sort((a,b)=>a.sc-b.sc);return out.slice(0,3);}
 
 function voorstellen(){const el=document.getElementById('vs');const items=[];
