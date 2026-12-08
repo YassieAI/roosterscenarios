@@ -146,6 +146,15 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <div id="ber" class="wrap sec" >
 <h2>Hoe werkt deze pagina?</h2>
 <p class="lead">De pagina rekent het proefrooster (week 1–26 van 2027) dag voor dag door. Je kiest hieronder wie er ziek is of verlof heeft. De pagina vult de gaten op volgens vaste regels en laat per dag zien of het rooster rond komt.</p>
+<h3 class="h3s">Hoe het proefrooster werkt</h3>
+<div class="trw"><div><ul class="trl">
+<li><b>Trap van 6 weken.</b> P1 t/m P6 draaien hetzelfde ritme van 6 weken, elk één week verschoven. Iedere week staat er dus op elke trede precies één planner. Na week 6 begin je weer bij week 1.</li>
+<li><b>P7 staat buiten de trap.</b> Geen nachten. P7 vult de gaten overdag: laat + avondwaak en O-diensten.</li>
+<li><b>Blokken van 13 weken.</b> Het rooster herhaalt zich na 13 weken. Omdat 13 niet deelbaar is door 6, staat iedereen in week 13 en 14 twee keer op dezelfde trede. Daardoor is de verdeling niet gelijk: P1 heeft 34 nachten, P3, P5 en P6 hebben er 28.</li>
+<li><b>P8 en P9</b> hebben geen eigen rij in het proefrooster. Het team van 7 moet het zonder hen rond krijgen.</li>
+</ul></div>
+<div><table class="trp"><thead><tr><th>Week</th><th>Ma</th><th>Di</th><th>Wo</th><th>Do</th><th>Vr</th><th>Za</th><th>Zo</th><th></th></tr></thead><tbody><tr><td><b>1</b></td><td class="c k-N">N</td><td class="c k-N">N</td><td class="c k-N">N</td><td class="c k-R"></td><td class="c k-R"></td><td class="c k-R"></td><td class="c k-R"></td><td class="tx">nachten ma–wo</td></tr><tr><td><b>2</b></td><td class="c k-O">O</td><td class="c k-O">O</td><td class="c k-O">O</td><td class="c k-N">N</td><td class="c k-N">N</td><td class="c k-R"></td><td class="c k-R"></td><td class="tx">O-diensten, nachten do–vr</td></tr><tr><td><b>3</b></td><td class="c k-V">V</td><td class="c k-V">V</td><td class="c k-O">O</td><td class="c k-LC">L+C</td><td class="c k-LC">L+C</td><td class="c k-R"></td><td class="c k-R"></td><td class="tx">vroeg, laat + avondwaak</td></tr><tr><td><b>4</b></td><td class="c k-O">O</td><td class="c k-LC">L+C</td><td class="c k-LC">L+C</td><td class="c k-R"></td><td class="c k-R"></td><td class="c k-N">N</td><td class="c k-N">N</td><td class="tx">laat + avondwaak, nachten in het weekend</td></tr><tr><td><b>5</b></td><td class="c k-R"></td><td class="c k-R"></td><td class="c k-V">V</td><td class="c k-V">V</td><td class="c k-V">V</td><td class="c k-R"></td><td class="c k-W">W</td><td class="tx">vroeg, waak op zondag</td></tr><tr><td><b>6</b></td><td class="c k-O">O</td><td class="c k-O">O</td><td class="c k-O">O</td><td class="c k-O">O</td><td class="c k-O">O</td><td class="c k-W">W</td><td class="c k-R"></td><td class="tx">O-diensten, waak op zaterdag</td></tr></tbody></table><p class="hint" style="margin-top:6px">Zo ziet één trede eruit (meest voorkomende variant). L+C = laat + avondwaak tot 23:00, W = waakdienst 07–23 in het weekend, O = zelf te bepalen dienst.</p></div></div>
+<h3 class="h3s">Hoe de pagina rekent</h3>
 <div class="ex3">
 <div><h3><i class="stp">1</i>Wat moet er elke dag bezet zijn</h3><ul id="needList"></ul></div>
 <div><h3><i class="stp">2</i>Wat gebeurt er bij uitval</h3><ul><li>De dienst gaat eerst naar een collega met een <b>O-dienst</b> (zelf te bepalen dienst). Die kan het makkelijkst schuiven.</li><li>Lukt dat niet, dan komt iemand op een <b>vrije dag</b> (hooguit 1 keer per week).</li><li>Altijd <b>11 uur rust</b> tussen diensten en max. 5 nachten achter elkaar. P7 draait geen nachten.</li><li>Lukt het dan nog niet, dan blijft de dienst <b>open</b>.</li></ul></div>
@@ -251,6 +260,15 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-right:6px}
 .pill.g{background:var(--gB);color:var(--gT)}.pill.o{background:var(--oB);color:var(--oT)}.pill.r{background:var(--rB);color:var(--rT)}
 .calc{margin:0 0 14px}
+.trw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start;margin-bottom:6px}
+.trl{margin:0;padding-left:18px;font-size:14px;display:grid;gap:7px}
+.trp{border-collapse:separate;border-spacing:3px;font-size:12px}
+.trp th{font-weight:500;color:var(--mut);padding:0 2px}
+.trp td.c{width:38px;height:26px;text-align:center;border-radius:5px;font-weight:600}
+.trp td.k-R{background:var(--pan);opacity:.45}
+.trp td.tx{color:var(--mut);padding-left:8px;white-space:nowrap}
+@media(max-width:900px){.trw{grid-template-columns:minmax(0,1fr)}}
+
 .lead{font-size:15px;max-width:90ch;margin:2px 0 6px;color:var(--ink,#1a1a19)}
 .hint{font-size:13.5px;color:var(--mut);margin:0 0 10px;max-width:95ch}
 .h3s{margin-top:22px!important}
