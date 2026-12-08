@@ -144,20 +144,23 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 .story b{font-weight:600}
 </style>
 <div id="ber" class="wrap sec" >
-<h2>Hoe wordt het berekend?</h2>
+<h2>Hoe werkt deze pagina?</h2>
+<p class="lead">De pagina rekent het proefrooster (week 1–26 van 2027) dag voor dag door. Je kiest hieronder wie er ziek is of verlof heeft. De pagina vult de gaten op volgens vaste regels en laat per dag zien of het rooster rond komt.</p>
 <div class="ex3">
-<div><h3>1. Elke dag nodig</h3><ul id="needList"></ul></div>
-<div><h3>2. Hoe een gat wordt opgevuld</h3><ul><li>Eerst iemand met een dagdienst (O)</li><li>Anders iemand die vrij is (max. 1 extra dienst per week)</li><li>Altijd 11 uur rust, P7 geen nachten</li></ul></div>
-<div><h3>3. De kleuren</h3><ul style="list-style:none;padding:0"><li><span class="pill g">Groen</span>alles bezet, met reserve</li><li><span class="pill o">Kwetsbaar</span>bezet, maar iemand komt op vrije dag of te weinig dagplanners</li><li><span class="pill r">Onder minimum</span>dienst blijft open of niemand overdag</li></ul></div>
+<div><h3><i class="stp">1</i>Wat moet er elke dag bezet zijn</h3><ul id="needList"></ul></div>
+<div><h3><i class="stp">2</i>Wat gebeurt er bij uitval</h3><ul><li>De dienst gaat eerst naar een collega met een <b>dagdienst</b>. Die kan het makkelijkst schuiven.</li><li>Lukt dat niet, dan komt iemand op een <b>vrije dag</b> (hooguit 1 keer per week).</li><li>Altijd <b>11 uur rust</b> tussen diensten en max. 5 nachten achter elkaar. P7 draait geen nachten.</li><li>Lukt het dan nog niet, dan blijft de dienst <b>open</b>.</li></ul></div>
+<div><h3><i class="stp">3</i>Wat de kleuren betekenen</h3><ul class="kl"><li><span class="pill g">Groen</span>Alles bezet. Niemand hoeft extra te komen.</li><li><span class="pill o">Kwetsbaar</span>Alles bezet, maar alleen doordat iemand op een vrije dag komt of er maar één dagplanner is.</li><li><span class="pill r">Onder minimum</span>Een dienst blijft open, of er is overdag niemand.</li></ul></div>
 </div>
-<h3 style="margin-top:18px">Waar ligt de grens?</h3>
+<h3 class="h3s">Hoeveel planners zijn er minimaal nodig?</h3>
 <div class="calc" id="calc"></div>
-<div class="mb" id="mbx" hidden></div><h3>Grenzen aanpassen</h3>
-<div class="thr" id="thr"></div>
-<h3>Per aantal beschikbare planners <span class="mut" style="font-weight:400">(alle combinaties, week 1–26)</span></h3>
+<div class="mb" id="mbx" hidden></div>
+<h3 class="h3s">Wat gebeurt er als er minder planners zijn?</h3>
+<p class="hint">Alle mogelijke combinaties van afwezigen doorgerekend over week 1–26. Voorbeeld: met 6 beschikbare planners is bijna de helft van de dagen kwetsbaar.</p>
 <div class="tw"><table class="t6" id="t6"></table></div>
+<h3 class="h3s">Zelf de regels aanpassen</h3>
+<p class="hint">Verander een getal, bijvoorbeeld 2 planners in de nacht. Alle uitkomsten op de pagina rekenen direct opnieuw.</p>
+<div class="thr" id="thr"></div>
 </div>
-
 <div class="duo">
 <div class="wrap" id="sam">
 <h2>Scenario samenstellen</h2><p class="mut" style="margin:0">Kies per regel wat er gebeurt; alles rekent direct mee.</p>
@@ -248,6 +251,12 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;margin-right:6px}
 .pill.g{background:var(--gB);color:var(--gT)}.pill.o{background:var(--oB);color:var(--oT)}.pill.r{background:var(--rB);color:var(--rT)}
 .calc{margin:0 0 14px}
+.lead{font-size:15px;max-width:90ch;margin:2px 0 6px;color:var(--ink,#1a1a19)}
+.hint{font-size:13.5px;color:var(--mut);margin:0 0 10px;max-width:95ch}
+.h3s{margin-top:22px!important}
+.stp{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--acc,#185fa5);color:#fff;font:600 12px system-ui;font-style:normal;margin-right:7px;vertical-align:1px}
+.ex3 ul.kl{list-style:none;padding:0}
+.kl .pill{margin-right:6px}
 .eq{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;margin-bottom:8px}
 .eq span{background:var(--pan);border-radius:8px;padding:6px 10px}
 .zz{display:flex;flex-wrap:wrap;gap:6px}
@@ -584,13 +593,13 @@ function minbez(){
   const capable=t=>[...PEOPLE.filter(p=>t!=='N'||p!=='P7'),...(w0<yU?['P9']:[]),...(jw&&w0>=jw?['P8']:[]),...rg(0,Math.max(0,nX(ex,w0)-(w0<yU?1:0))).map(k=>k?'X'+(k+1):'X')];
   const card=(lab,t,need,txt)=>{const c=capable(t),n=c.filter(p=>!offW(p)).length;return `<div><span>${lab}</span><b>${n} van ${c.length}</b> beschikbaar in week ${w0+1}<br><span>nodig: ${need} per dag${txt?', '+txt:''}</span></div>`;};
   document.getElementById('mbx').innerHTML=card('Nacht','N',O.N,'P7 draait geen nachten')+card('Vroeg','V',O.V)+card('Laat + avondwaak','L',O.L)+card('Weekend-waak','W',O.W)+`<div><span>Dagdienst</span><b>minimaal ${O.dHard}, gewenst ${O.dNorm}</b><br><span>vóór 10:00 telt alleen wie niet uit een waakdienst komt</span></div>`;
-  document.getElementById('needList').innerHTML=`<li>Ma–vr: nacht, vroeg, laat (elk ${O.N})</li><li>Weekend: nacht en waak (elk ${O.W})</li><li>Dagplanners: min. ${O.dHard}, gewenst ${O.dNorm}</li>`;
+  document.getElementById('needList').innerHTML=`<li><b>Ma–vr:</b> nacht (23–07), vroeg (07–15:30) en laat + avondwaak (10:30–23), elk ${O.N}</li><li><b>Weekend en feestdagen:</b> nacht en waakdienst (07–23), elk ${O.W}</li><li><b>Dagplanners</b> (08–16:30): minimaal ${O.dHard}, liefst ${O.dNorm}</li>`;
   const tot=5*(O.N+O.V+O.L)+2*(O.N+O.W)+5*O.dNorm,c6=s6('');
-  document.getElementById('calc').innerHTML=`<div class="eq"><span><b>${tot}</b> diensten per week</span><span>÷ 5 per planner</span><span>= <b>${Math.ceil(tot/5)}</b> op papier</span><span>+ rustregels en geen nachten voor P7</span><span>= <b>7</b> in de praktijk</span></div><div class="zz"><span class="pill g">7 of meer: voldoende</span><span class="pill o">6: kwetsbaar (${nl(c6[1].ux)} extra diensten/wk)</span><span class="pill r">5 of minder: onder minimum</span></div>`;
+  document.getElementById('calc').innerHTML=`<div class="eq"><span><b>${tot}</b> diensten per week</span><span>÷ 5 diensten per planner</span><span>= <b>${Math.ceil(tot/5)}</b> planners op papier</span></div><p class="hint">In de praktijk zijn het er <b>7</b>: na een nacht of waakdienst moet iemand rust hebben, en P7 draait geen nachten. Daardoor kan niet iedereen elke dienst overnemen.</p><div class="zz"><span class="pill g">7 of meer: voldoende</span><span class="pill o">6: kwetsbaar, het team draait ${nl(c6[1].ux)} extra diensten per week</span><span class="pill r">5 of minder: diensten blijven open</span></div>`;
   if(!thrDone){const f=[['N','Nacht'],['V','Vroeg'],['L','Laat'],['W','Weekend-waak'],['dHard','Dag minimaal'],['dNorm','Dag gewenst'],['maxExtra','Extra diensten p.p./week']];
     document.getElementById('thr').innerHTML=f.map(([k,l])=>`<label>${l}<input type="number" min="0" max="4" value="${O[k]}" data-k="${k}"></label>`).join('')+'<button id="thrRst">standaard</button>';thrDone=true;}
   const a6=s6(''),b6=s6('A');
-  document.getElementById('t6').innerHTML='<thead><tr><th>Beschikbare planners</th><th class="n">Dagen onder minimum</th><th class="n">Kwetsbare dagen</th><th class="n">Extra diensten/wk</th><th>Oordeel</th><th>Met extra planner</th></tr></thead><tbody>'+a6.map((r,k)=>{const v=vd(r),u=vd(b6[k]);return `<tr><td><b>${r.av}</b>${k===0?' (nu)':''}</td><td class="n">${nl(r.r)}%</td><td class="n">${nl(r.o,0)}%</td><td class="n">${nl(r.ux)}</td><td><span class="vd" style="background:var(--${v[1]});color:var(--${v[2]})">${v[0]}</span></td><td><span class="vd" style="background:var(--${u[1]});color:var(--${u[2]})">${u[0]}</span></td></tr>`;}).join('')+'</tbody>';
+  document.getElementById('t6').innerHTML='<thead><tr><th>Beschikbare planners</th><th class="n">Dagen met open dienst</th><th class="n">Kwetsbare dagen</th><th class="n">Extra diensten per week (team)</th><th>Oordeel</th><th>Met 1 extra planner</th></tr></thead><tbody>'+a6.map((r,k)=>{const v=vd(r),u=vd(b6[k]);return `<tr><td><b>${r.av}</b>${k===0?' (nu)':''}</td><td class="n">${nl(r.r)}%</td><td class="n">${nl(r.o,0)}%</td><td class="n">${nl(r.ux)}</td><td><span class="vd" style="background:var(--${v[1]});color:var(--${v[2]})">${v[0]}</span></td><td><span class="vd" style="background:var(--${u[1]});color:var(--${u[2]})">${u[0]}</span></td></tr>`;}).join('')+'</tbody>';
 }
 
 let openCard=null;
