@@ -74,6 +74,7 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 .jan.ok{background:var(--gB);color:var(--gT)}.jan.ok .av0{background:#bfe6d6;color:#0f6e56}
 .av0{width:26px;height:26px;border-radius:50%;background:#f7c1c1;color:#a32d2d;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
 .ovt:hover{background:#f8fafb}
+.pks{font-size:12.5px;color:var(--mut)}.psel{font:inherit;font-size:12.5px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
 .ovt[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
 .ovt:focus-visible{outline:2px solid var(--acc)}
 .ovt b{font-size:14px}.ovt .d{font-size:13px;color:var(--ink);line-height:1.4}
@@ -86,7 +87,7 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <div class="shell">
 <aside class="nav"><div class="t1">Capaciteitsplanning</div><div class="t2">Field Force</div>
 <div class="lb">Roosterscenario's</div>
-<a href="#ber" class="on">Hoe werkt het</a><a href="#sam">Samenstellen</a><a href="#ov">Overzicht</a><a href="#rst">Rooster</a><a href="#verg">Vergelijking</a><a href="#pw">Per week</a><a href="#con">Oordeel</a><a href="#conc">Conclusie en advies</a>
+<a href="#ber" class="on">Hoe werkt het</a><a href="#sam">Samenstellen</a><a href="#ov">Overzicht</a><a href="#rst">Rooster</a><a href="#verg">Vergelijking</a><a href="#st">Stresstest</a><a href="#pw">Per week</a><a href="#con">Oordeel</a><a href="#conc">Conclusie en advies</a>
 <div class="me"><i>PL</i><div><b>Planner</b><span>proefrooster 2027</span></div></div></aside>
 <div class="main"><header class="topb"><h1>Roosterscenario's</h1><p>Field Force · Planner · proefrooster week 1–26 van 2027</p></header>
 <div class="content">
@@ -251,7 +252,17 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 .td .lk{all:unset;cursor:pointer;font-weight:600;color:var(--acc);margin-right:4px}
 .tot{margin-top:16px}.toth{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.toth h3{margin:0}
 .tt{border-collapse:collapse;width:100%;font-size:13px}.tt th{font-size:11.5px;color:var(--mut);font-weight:500;text-align:left;padding:6px;border-bottom:1px solid var(--line)}
-.tt td{padding:6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right}.trp td.b2{opacity:.6}
+.tt td{padding:6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right}.stc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0 12px}.stc .bl{font-size:12px;color:var(--mut)}
+.go{all:unset;cursor:pointer;background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:7px 14px;border-radius:8px}
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.sk div{background:var(--pan);border-radius:10px;padding:10px 12px}.sk b{display:block;font-size:22px}.sk span{font-size:12px;color:var(--mut)}
+.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 12px}.sbar i{display:block}
+.stw{font-size:13px;list-style:none;padding:0;margin:0;display:grid;gap:5px}.stw li{display:flex;gap:10px;align-items:center;background:var(--pan);border-radius:8px;padding:6px 10px}.stw button{all:unset;cursor:pointer;color:var(--acc);font-weight:600;margin-left:auto}
+@media(max-width:700px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trp td.b2{opacity:.6}
+.rg .selc{box-shadow:inset 2px 0 0 var(--acc),inset -2px 0 0 var(--acc)!important}
+.rg th.selc{box-shadow:inset 2px 0 0 var(--acc),inset -2px 0 0 var(--acc),inset 0 2px 0 var(--acc)!important}
+.rg .selc.selb{box-shadow:inset 2px 0 0 var(--acc),inset -2px 0 0 var(--acc),inset 0 -2px 0 var(--acc)!important}
+.rg .selr{--acc:var(--r)}
 .rg td.b2{box-shadow:inset 0 0 0 2px light-dark(#fff,#000);opacity:.75}
 .tt td.zw{font-weight:700}.tt td.hi{background:var(--oB);color:var(--oT);font-weight:700}
 .tt tr.av td{font-weight:600;color:var(--mut);border-bottom:0}.tt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
@@ -359,6 +370,14 @@ table.t6{border-collapse:collapse;width:100%;font-size:14px}
 .axis{position:relative;margin-left:var(--lab);height:18px;font-size:11px;color:var(--mut)}
 .axis span{position:absolute;transform:translateX(-50%)}
 </style>
+<div id="st" class="wrap sec">
+<h2>Stresstest: hoeveel uitval kan het team aan?</h2>
+<p class="hint">Rekent álle combinaties door van planners die tegelijk ziek zijn, op elke startweek in week 1–26, met het rooster en de instellingen die je bij Samenstellen hebt gekozen.</p>
+<div class="stc"><span class="bl">Tegelijk ziek</span><span class="seg2" id="stk"><button data-sk="1">1</button><button data-sk="2">2</button><button data-sk="3">3</button><button data-sk="4">4</button></span>
+<span class="bl">Hoe lang</span><span class="seg2" id="std"><button data-sd="2">2 weken</button><button data-sd="4">4 weken</button><button data-sd="6">6 weken</button><button data-sd="13">13 weken</button></span>
+<button class="go" id="stgo">Test starten</button><span class="mut" id="stp"></span></div>
+<div id="stres"></div>
+</div>
 <div id="pw" class="wrap sec">
 <h2>Beschikbare planners per week</h2>
 <p class="mut" style="margin:0 0 8px" id="pwl"></p>
@@ -583,7 +602,7 @@ const avail=(w,e)=>{const pe=parseEx(e);const total=7+nX(e,w)+(janWk(e,w)?1:0);l
 function zmin(){const v=s6('').filter(r=>vd(r)[0]==='Voldoende').map(r=>r.av);return v.length?Math.min(...v):8;}
 const zone=n=>{const m=zmin();return n>=m?'groen':n===m-1?'oranje':'rood';};
 const nl=(x,d=1)=>x.toFixed(d).replace('.',',');
-function all(){ex=exKey(nx,xw,yU);({res,ro}=run(ex));concl();overview();builder();kpis();chart();timeline();rooster();totals();dayDetail();voorstellen();minbez();}
+function all(){ex=exKey(nx,xw,yU);({res,ro}=run(ex));concl();overview();builder();kpis();chart();timeline();rooster();totals();stSet();if(ST)document.getElementById('stres').innerHTML='<p class="mut">Instellingen gewijzigd: start de test opnieuw.</p>',ST=null;dayDetail();voorstellen();minbez();}
 function kpis(){
   const S=summ(res),alt=summ(run(exKey(nx?0:1,nx?xw:0,yU)).res);
   let low=99,lw=0;for(let w=0;w<NW;w++){const n=avail(w,ex);if(n<low){low=n;lw=w;}}
@@ -649,8 +668,8 @@ function rooster(){
     const f=res[i].filled.find(x=>x[1]===n),chg=base[n][i]!==c&&c!=='R';
     return `<td data-i="${i}" data-n="${n}" class="c ${cl}${chg?' chg':''}${f&&f[2]==='R'?' fromR':''}${c==='R'||c==='O'?colc(i):''}" title="${n.startsWith('X')?xName(n):n}, ${DN[i%7]} week ${Math.floor(i/7)+1}${chg?(f&&f[2]==='R'?': komt op vrije dag':': dienst overgenomen'):''}">${c==='R'?'':k==='V2'?'V':k==='L2'?'L':k}</td>`;});
   if(!ro.Jan)h+=row('Jan',()=>'<td class="c k-Z">Z</td>');
-  h+=row('Open',i=>`<td class="op">${res[i].unf.map(u=>`<i title="Blijft open">${{N:'N',V:'V',L:'L',C:'C',W:'W'}[u]}</i>`).join('')}</td>`);
-  h+=row('Dag',i=>isWe(i)?'<td></td>':`<td class="dc${res[i].D<DO().dHard?' zero':res[i].D<DO().dNorm||res[i].De<DO().dNorm?' low':res[i].D>=DO().dNorm+2?' hi':''}" title="${res[i].D} O-diensten, ${res[i].De} vóór 10:00">${res[i].D}</td>`);
+  h+=row('Open',i=>`<td class="op" data-oi="${i}">${res[i].unf.map(u=>`<i title="Blijft open">${{N:'N',V:'V',L:'L',C:'C',W:'W'}[u]}</i>`).join('')}</td>`);
+  h+=row('Dag',i=>isWe(i)?`<td data-oi="${i}" class="dcl"></td>`:`<td data-oi="${i}" class="dcl dc${res[i].D<DO().dHard?' zero':res[i].D<DO().dNorm||res[i].De<DO().dNorm?' low':res[i].D>=DO().dNorm+2?' hi':''}" title="${res[i].D} O-diensten, ${res[i].De} vóór 10:00">${res[i].D}</td>`);
   document.getElementById('rg').innerHTML=h+'</tbody>';
   const S=summ(res,a*7,b*7),bits=[];const op=res.slice(a*7,b*7).flatMap(x=>x.unf.map(u=>({N:'nacht',V:'vroeg',L:'laat',C:'avondwaak',W:'weekend-waak'})[u]+` (${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1})`));
   if(op.length)bits.push('Blijft open: '+op.join(', ')+'.');
@@ -733,17 +752,35 @@ const DESC={leeg:'Jan is ziek t/m week 13 (Q1) en draait vanaf week 14 weer mee 
  ['4']:'Femke en Bert ziek (week 9–14). Daarbovenop heeft Samuel 2 weken verlof (week 10–11) en John 3 dagen (week 10).',
  zA:'Iedereen 2 weken zomervakantie (Bert 3) in week 28–33. In week 31–33 zijn er 3 tegelijk weg.',
  zB:'Dezelfde zomervakantie, gespreid over week 27–34. Nooit meer dan 2 tegelijk weg.'};
+let PSEL={'3a':['Kevin'],'3b':['Femke','Bert'],'4':['Femke','Bert']};
+const NPL=['John','Samuel','Kevin','Amarali','Miloe','Femke'];
 const TIT={leeg:'Jan ziek, beter na Q1',['3a']:'Kevin ziek (nachtplanner)',['3b']:'Femke en Bert ziek',['4']:'Femke en Bert ziek + verlof',zA:'Zomer: 3 tegelijk op vakantie',zB:'Zomer: max. 2 tegelijk op vakantie'};
 function runAbs(abs,e){const k=JSON.stringify(['ov',e,abs,O,OMODE,OCAP,BMODE,HMODE,RMODE]);if(memo.has(k))return memo.get(k);const ab={};for(const x of abs)ab[x.p]=(ab[x.p]||[]).concat(rg(x.a,Math.min(x.b,ND)));const r=simulate(roster(ND,parseEx(e)),ab,O);memo.set(k,r);return r;}
-function overview(){document.getElementById('ovg').innerHTML=PRE.map(p=>{const r=runAbs(p.abs,exKey(0,0,0,false,p.jan)).res,S=summ(r),X=summ(runAbs(p.abs,exKey(1,0,0,false,p.jan)).res);
+
+function applyPsel(){const [n]=PSEL['3a'],[a,b]=PSEL['3b'],[c,d]=PSEL['4'];
+  PRE.find(p=>p.id==='3a').abs=[{p:n,t:'Z',a:wd(2),b:wd(8)}];
+  PRE.find(p=>p.id==='3b').abs=[{p:a,t:'Z',a:wd(9),b:wd(15)},{p:b,t:'Z',a:wd(9),b:wd(15)}];
+  PRE.find(p=>p.id==='4').abs=[{p:c,t:'Z',a:wd(9),b:wd(15)},{p:d,t:'Z',a:wd(9),b:wd(15)},...[['Samuel',wd(10),wd(12)],['John',wd(10),wd(10,3)]].filter(x=>x[0]!==c&&x[0]!==d).map(x=>({p:x[0],t:'VL',a:x[1],b:x[2]}))];
+  TIT['3a']=`${n} ziek (nachtplanner)`;DESC['3a']=`${n} is 6 weken ziek (week 2–7) en draait ook nachten.`;
+  TIT['3b']=`${a} en ${b} ziek`;DESC['3b']=`${a} en ${b} zijn 6 weken ziek (week 9–14).`;
+  const vl=PRE.find(p=>p.id==='4').abs.filter(x=>x.t==='VL').map(x=>x.p==='Samuel'?'Samuel 2 weken (week 10–11)':'John 3 dagen (week 10)');
+  TIT['4']=`${c} en ${d} ziek + verlof`;DESC['4']=`${c} en ${d} ziek (week 9–14).`+(vl.length?` Daarbovenop verlof: ${vl.join(' en ')}.`:'');}
+const pick1=(id,k,opts)=>`<select class="psel" data-pid="${id}" data-k="${k}" aria-label="Kies planner">${opts.map(o=>`<option${PSEL[id][k]===o?' selected':''}>${o}</option>`).join('')}</select>`;
+function pickers(id){if(id==='3a')return `<span class="pks">Wie: ${pick1('3a',0,NPL)}</span>`;if(id==='3b'||id==='4')return `<span class="pks">Wie: ${pick1(id,0,PEOPLE)} en ${pick1(id,1,PEOPLE)}</span>`;return '';}
+function overview(){applyPsel();document.getElementById('ovg').innerHTML=PRE.map(p=>{const r=runAbs(p.abs,exKey(0,0,0,false,p.jan)).res,S=summ(r),X=summ(runAbs(p.abs,exKey(1,0,0,false,p.jan)).res);
   const wk=rg(0,NW).map(w=>{const c=r.slice(w*7,w*7+7).map(x=>x.col);return c.includes('rood')?'r':c.includes('oranje')?'o':'g';});
   const v=S.rood>=5?['Tekort','rB','rT','var(--r)']:S.rood?['Net niet','oB','oT','var(--o)']:S.uitR?['Alleen met extra inzet','oB','oT','var(--o)']:['Houdt het','gB','gT','var(--g)'];
-  return `<button class="ovt" data-pre="${p.id}" aria-pressed="${preS.has(p.id)}" style="--kc:${v[3]}"><b>${TIT[p.id]}</b><span class="d">${DESC[p.id]}</span><span class="vb" style="background:var(--${v[1]});color:var(--${v[2]})">${v[0]}</span><span class="ms">${wk.map(c=>`<i style="background:var(--${c})"></i>`).join('')}</span><span class="nums"><span><strong>${S.rood}</strong>dagen tekort</span><span><strong>${S.uitR}</strong>× extra komen</span></span></button>`;}).join('');}
-document.getElementById('ovg').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const id=b.dataset.pre;
+  return `<div class="ovt" role="button" tabindex="0" data-pre="${p.id}" aria-pressed="${preS.has(p.id)}" style="--kc:${v[3]}"><b>${TIT[p.id]}</b><span class="d">${DESC[p.id]}</span>${pickers(p.id)}<span class="vb" style="background:var(--${v[1]});color:var(--${v[2]})">${v[0]}</span><span class="ms">${wk.map(c=>`<i style="background:var(--${c})"></i>`).join('')}</span><span class="nums"><span><strong>${S.rood}</strong>dagen tekort</span><span><strong>${S.uitR}</strong>× extra komen</span></span></div>`;}).join('');}
+function rebuildA(){A=[];let wk=99;for(const p of PRE)if(preS.has(p.id)){A.push(...JSON.parse(JSON.stringify(p.abs)));wk=Math.min(wk,p.wk);}return wk;}
+document.getElementById('ovg').addEventListener('change',e=>{const t=e.target.closest('.psel');if(!t)return;const id=t.dataset.pid,k=+t.dataset.k;PSEL[id][k]=t.value;
+  if(PSEL[id].length===2&&PSEL[id][0]===PSEL[id][1]){const o=PEOPLE.find(x=>x!==t.value);PSEL[id][1-k]=o;}
+  applyPsel();if(preS.has(id))rebuildA();all();});
+document.getElementById('ovg').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ovt')){e.preventDefault();e.target.click();}});
+document.getElementById('ovg').addEventListener('click',e=>{if(e.target.closest('.psel'))return;const b=e.target.closest('[data-pre]');if(!b)return;const id=b.dataset.pre;
   if(id==='leeg')preS=new Set(['leeg']);else{preS.delete('leeg');if(preS.has(id))preS.delete(id);else preS.add(id);}
-  jw=preS.has('leeg')?13:-1;A=[];let wk=99;for(const p of PRE)if(preS.has(p.id)){A.push(...JSON.parse(JSON.stringify(p.abs)));wk=Math.min(wk,p.wk);}
+  jw=preS.has('leeg')?13:-1;const wk=rebuildA();
   w0=Math.max(0,Math.min(NW-PG,(wk===99?1:wk)-1));all();});
-const secs=['ber','sam','ov','rst','verg','pw','con','conc'];
+const secs=['ber','sam','ov','rst','verg','st','pw','con','conc'];
 const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));}},{rootMargin:'-30% 0px -60% 0px'});
 secs.forEach(s=>io.observe(document.getElementById(s)));
 
@@ -806,6 +843,30 @@ function totals(){const [a,b]={v:[w0*7,Math.min(NW,w0+PG)*7],h:[0,182],q1:[0,91]
   document.getElementById('tt').innerHTML=h+'</tbody>';
   document.querySelectorAll('#totp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tp===TP));}
 document.getElementById('totp').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(b){TP=b.dataset.tp;totals();}});
+let SK=2,SD=6,ST=null;
+function stSet(){document.querySelectorAll('#stk button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sk===SK));document.querySelectorAll('#std button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sd===SD));}
+document.getElementById('st').addEventListener('click',e=>{const k=e.target.closest('[data-sk]'),d=e.target.closest('[data-sd]');if(k){SK=+k.dataset.sk;stSet();}if(d){SD=+d.dataset.sd;stSet();}
+  if(e.target.id==='stgo')stRun();const l=e.target.closest('[data-sl]');if(l){const x=ST.rows[+l.dataset.sl];preS.clear();A=x.who.map(p=>({p,t:'Z',a:x.a,b:x.b}));w0=Math.max(0,Math.min(NW-PG,Math.floor(x.a/7)-1));all();document.getElementById('rst').scrollIntoView({behavior:'smooth'});}});
+function stRun(){const ppl=Object.keys(ro).filter(n=>n!=='Yasmine'&&!n.startsWith('X')&&ro[n].slice(0,182).some(c=>c!=='A'));
+  const cs=comb(ppl,SK),step=SD<=2?2:SD<=6?SD:13,starts=[];for(let w=0;w+SD<=26;w+=step)starts.push(w);
+  const jobs=[];for(const c of cs)for(const w of starts)jobs.push([c,w]);const base=roster(ND,parseEx(ex)),rows=[];let k=0;
+  const pe=document.getElementById('stp'),out=document.getElementById('stres');out.innerHTML='';
+  const tick=()=>{const t0=performance.now();while(k<jobs.length&&performance.now()-t0<40){const [c,w]=jobs[k++],a=w*7,b=Math.min(ND,a+SD*7),ab={};
+      for(const n in base)ab[n]=[];for(const x of A)if(ab[x.p])ab[x.p].push(...rg(x.a,Math.min(x.b,ND)));for(const p of c)ab[p].push(...rg(a,b));
+      const S=summ(simulate(base,ab,O).res,Math.max(0,a-7),Math.min(ND,b+7));rows.push({who:c,a,b,r:S.rood,u:S.uitR,o:S.oranje});}
+    pe.textContent=`${k} van ${jobs.length} doorgerekend…`;if(k<jobs.length)setTimeout(tick,0);else{ST={rows};pe.textContent='';stShow();}};
+  tick();}
+function stShow(){const R=ST.rows,n=R.length,ok=R.filter(x=>!x.r&&!x.u).length,ex=R.filter(x=>!x.r&&x.u).length,bad=R.filter(x=>x.r).length;
+  const pc=x=>Math.round(x/n*100);const per={};for(const x of R)for(const p of x.who){per[p]=per[p]||{n:0,r:0,u:0};per[p].n++;per[p].r+=x.r;per[p].u+=x.u;}
+  const hard=Object.entries(per).map(([p,v])=>[p,v.r/v.n,v.u/v.n]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+  const top=R.map((x,i)=>[x,i]).sort((a,b)=>b[0].r-a[0].r||b[0].u-a[0].u).slice(0,6);
+  const v=bad===0?(ex===0?['Het team vangt dit volledig op','gB','gT']:['Het team vangt dit op, met extra inzet','oB','oT']):pc(bad)<15?['Meestal op te vangen, soms tekort','oB','oT']:pc(bad)<50?['Vaak tekort','rB','rT']:['Meestal niet op te vangen','rB','rT'];
+  document.getElementById('stres').innerHTML=`<p style="margin:0 0 8px"><span class="vb" style="background:var(--${v[1]});color:var(--${v[2]})">${v[0]}</span> <span class="mut">${SK} tegelijk ziek, ${SD} weken · ${n} combinaties</span></p>
+  <div class="sbar"><i style="width:${pc(ok)}%;background:var(--g)"></i><i style="width:${pc(ex)}%;background:var(--o)"></i><i style="width:${pc(bad)}%;background:var(--r)"></i></div>
+  <div class="sk"><div><b>${pc(ok)}%</b><span>houdt het zonder extra inzet</span></div><div><b>${pc(ex)}%</b><span>alleen als collega's op een vrije dag komen</span></div><div><b>${pc(bad)}%</b><span>diensten blijven open</span></div><div><b>${Math.max(...R.map(x=>x.r))}</b><span>dagen tekort in het slechtste geval</span></div></div>
+  <h3>Wie is het moeilijkst te missen?</h3><p class="mut" style="margin:0 0 6px">Gemiddelde uitkomst als deze planner bij de zieken zit.</p>
+  <ul class="stw">${hard.slice(0,4).map(([p,r,u])=>`<li><b>${p}</b><span>${nl(r)} dagen tekort · ${nl(u)}× vrije dag (gemiddeld)</span></li>`).join('')}</ul>
+  <h3 style="margin-top:12px">Slechtste combinaties</h3><ul class="stw">${top.map(([x,i])=>`<li><b>${x.who.join(', ')}</b><span>week ${x.a/7+1}–${Math.ceil(x.b/7)}</span><span>${x.r} dagen tekort · ${x.u}× vrije dag</span><button data-sl="${i}">bekijk in rooster →</button></li>`).join('')}</ul>`;}
 function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.i]){el.hidden=true;return;}el.hidden=false;
   const i=pick.i,r=res[i],names=Object.keys(ro),we=isWe(i),dt=new Date(2027,0,4+i);
   const pl={groen:['Voldoende','gB','gT'],oranje:['Kwetsbaar','oB','oT'],rood:['Onder minimum','rB','rT']}[r.col];
@@ -825,11 +886,13 @@ function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.
   const sug='';
   el.innerHTML=`<div><h3>${DN[i%7]} ${dt.getDate()}-${dt.getMonth()+1} · week ${Math.floor(i/7)+1}${i in HOL?' · '+HOL[i]:''}<span class="vb" style="background:var(--${pl[1]});color:var(--${pl[2]})">${pl[0]}</span></h3><table>${rows}<tr><td>Afwezig</td><td>${off.join(', ')}</td></tr></table></div><div><h3>${pick.n?'Planner':'Wat kun je doen?'}<button class="x" data-act="close" aria-label="Sluiten">sluiten ✕</button></h3>${right}</div>`;
   document.querySelectorAll('#rg .pick').forEach(e=>e.classList.remove('pick'));
+  document.querySelectorAll('#rg .selc').forEach(e=>e.classList.remove('selc','selr','selb'));
+  {const cs=[...document.querySelectorAll(`#rg [data-i="${i}"],#rg [data-oi="${i}"]`)];const red=r.col==='rood';cs.forEach(e=>{e.classList.add('selc');if(red)e.classList.add('selr');});const last=document.querySelector(`#rg .dcl[data-oi="${i}"]`);if(last)last.classList.add('selb');}
   const sel=pick.n?document.querySelector(`#rg td[data-i="${i}"][data-n="${pick.n}"]`):document.querySelector(`#rg th[data-i="${i}"]`);if(sel)sel.classList.add('pick');}
 document.getElementById('rg').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(!c)return;pick={i:+c.dataset.i,n:c.dataset.n||null};dayDetail();});
 document.getElementById('dd').addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-day]');if(!b)return;const a=b.dataset.day!=null?'day':b.dataset.act,p=b.dataset.p,i=pick&&pick.i;
   if(a==='day'){pick={i:+b.dataset.day,n:null};dayDetail();return;}
-  if(a==='close'){pick=null;dayDetail();document.querySelectorAll('#rg .pick').forEach(e=>e.classList.remove('pick'));return;}
+  if(a==='close'){pick=null;document.querySelectorAll('#rg .selc').forEach(e=>e.classList.remove('selc','selr','selb'));dayDetail();document.querySelectorAll('#rg .pick').forEach(e=>e.classList.remove('pick'));return;}
   if(a==='ziek')A.push({p,t:'Z',a:i,b:ND});else if(a==='ziek6')A.push({p,t:'Z',a:i,b:Math.min(ND,i+42)});else if(a==='vl'){const s=Math.floor(i/7)*7;A.push({p,t:'VL',a:s,b:s+7});}else if(a==='weg'){A=A.filter(x=>!(x.p===p&&i>=x.a&&i<x.b));}
   preS.clear();all();});
 
