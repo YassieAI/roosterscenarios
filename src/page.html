@@ -182,7 +182,7 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <div class="br"><span class="bl">Yasmine vertrekt</span><span class="seg2" id="ysg"><button data-y="0">nu</button><button data-y="13">na Q1 (wk 13)</button><button data-y="26">na week 26</button></span><span class="per2">of werkt t/m week <input id="yw" type="number" min="0" max="35" aria-label="Yasmine werkt tot en met week"></span></div>
 <div class="br"><span class="bl">O-diensten per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span></div>
 <div class="br"><span class="bl">O-diensten</span><span class="seg2" id="osg"><button data-o="dag">zelf te bepalen</button><button data-o="off">geen O-diensten meer</button></span><span class="mut" id="otxt"></span></div>
-<div class="br"><span class="bl">Extra planners</span><span class="stp"><button id="xm" aria-label="Eén extra planner minder">−</button><b id="xn">0</b><button id="xp" aria-label="Eén extra planner meer">+</button></span><span class="per2" id="xwrap">vanaf wk <input id="xw" type="number" min="1" max="35" value="1" aria-label="extra planner vanaf week"> · onbepaalde tijd</span><span class="mut" id="xtxt"></span></div>
+<div class="br"><span class="bl">Extra planners</span><span class="seg2" id="xsg"><button data-xn="0">geen</button><button data-xn="1">1 extra</button><button data-xn="2">2 extra</button><button data-xn="3">3 extra</button></span><b id="xn" hidden>0</b><span class="per2" id="xwrap">vanaf wk <input id="xw" type="number" min="1" max="35" value="1" aria-label="extra planner vanaf week"> · onbepaalde tijd</span><span class="mut" id="xtxt"></span></div>
 </div>
 </div>
 <div class="wrap" id="ov"><h2>Scenario's in één oogopslag</h2><p class="jan"><span class="av0">Ja</span><span id="janb"></span></p><p class="mut" style="margin:0">Strookje = 35 weken. Klik meerdere kaarten aan om ze te combineren.</p><div class="ovg" id="ovg"></div></div>
@@ -553,7 +553,7 @@ function builder(){
   {const s=OCAP.join()===OSTD.join()?'std':OCAP.every(v=>v===OCAP[0])?String(OCAP[0]):'';document.querySelectorAll('#ocp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cp===s));}
   document.querySelectorAll('#osg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===OMODE));
   document.getElementById('otxt').textContent={dag:'planner kiest zelf de tijden; telt mee als bezetting overdag',flex:'reserve zonder vaste tijden; bezetting overdag telt niet mee',off:'stel je voor: geen O-diensten meer, die dagen worden vrij'}[OMODE];
-  document.getElementById('xn').textContent=nx;document.getElementById('xwrap').style.display=nx?'':'none';document.getElementById('xw').value=xw+1;document.getElementById('xtxt').innerHTML=nx?`<span class="seg2" id="xmode"><button data-m="0" aria-pressed="${!x24}">dagreserve</button><button data-m="1" aria-pressed="${x24}">in 24x7-rooster</button></span>`:'';
+  document.getElementById('xn').textContent=nx;document.querySelectorAll('#xsg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.xn===nx));document.getElementById('xwrap').style.display=nx?'':'none';document.getElementById('xw').value=xw+1;document.getElementById('xtxt').innerHTML=nx?`<span class="seg2" id="xmode"><button data-m="0" aria-pressed="${!x24}">dagreserve</button><button data-m="1" aria-pressed="${x24}">in 24x7-rooster</button></span>`:'';
 }
 document.getElementById('sam').addEventListener('click',e=>{
   const b=e.target.closest('.pk button');if(b){const p=b.dataset.p,t=b.dataset.t;const i=A.findIndex(x=>x.p===p&&x.t===t);
@@ -563,7 +563,7 @@ document.getElementById('sam').addEventListener('click',e=>{
   const ob=e.target.closest('[data-o]');if(ob){OMODE=ob.dataset.o;all();return;}
   const mb=e.target.closest('[data-m]');if(mb){x24=mb.dataset.m==='1';all();return;}
   const yb=e.target.closest('[data-y]');if(yb){yU=+yb.dataset.y;all();return;}
-  if(e.target.id==='xp'){nx=Math.min(3,nx+1);all();}if(e.target.id==='xm'){nx=Math.max(0,nx-1);all();}});
+  const xb=e.target.closest('[data-xn]');if(xb){nx=+xb.dataset.xn;all();return;}});
 document.getElementById('sam').addEventListener('change',e=>{const id=e.target.id;if(e.target.dataset.cap!==undefined){const k=+e.target.dataset.cap;OCAP[k]=Math.max(0,Math.min(OSTD[k],+e.target.value||0));OCAP=OCAP.slice();all();return;}if(id==='jw'){const v=+e.target.value||0;jw=v>=2?Math.min(NW-1,v-1):0;all();return;}if(id==='yw'){yU=Math.max(0,Math.min(NW,+e.target.value||0));all();return;}if(id==='xw'){xw=Math.max(0,Math.min(NW-1,(+e.target.value||1)-1));preS.clear();all();return;}if(!['zA','zN','vA','vN','zO'].includes(id))return;const t=id[0]==='z'?'Z':'VL';
   const a=(Math.max(1,Math.min(NW,+document.getElementById(t==='Z'?'zA':'vA').value||1))-1)*7,n=Math.max(1,Math.min(26,+document.getElementById(t==='Z'?'zN':'vN').value||1));
   const s={a,b:(t==='Z'&&document.getElementById('zO').checked)?ND:Math.min(ND,a+n*7)};if(t==='Z')defZ=s;else defV=s;A.filter(x=>x.t===t).forEach(x=>{x.a=s.a;x.b=s.b;});preS.clear();w0=Math.max(0,Math.min(NW-PG,Math.floor(a/7)));all();});
