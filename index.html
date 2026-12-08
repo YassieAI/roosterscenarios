@@ -550,14 +550,14 @@ function kpis(){
   let low=99,lw=0;for(let w=0;w<NW;w++){const n=avail(w,ex);if(n<low){low=n;lw=w;}}
   let worst=0,k0=[-1,-1];for(let w=0;w<NW;w++){const s=summ(res,w*7,w*7+7);if(s.rood>k0[0]||(s.rood===k0[0]&&s.oranje>k0[1])){k0=[s.rood,s.oranje];worst=w;}}
   const op=Object.values(S.open).reduce((a,b)=>a+b,0);
-  const ruim=OMODE!=='dag'?[]:res.filter(r=>!isWe(r.i)&&r.D>=O.dNorm+2);
+  const ruim=OMODE!=='dag'?[]:res.filter(r=>!isWe(r.i)&&r.D>=DO().dNorm+2);
   const card=(c,lab,val,sub,col)=>`<button data-c="${c}" aria-expanded="${openCard===c}"><span>${lab}</span><b>${val}</b>${sub?`<small style="color:var(--${col||'mut'})">${sub}</small>`:''}</button>`;
   document.getElementById('kp').innerHTML=card('low','Laagste bezetting',low+' planners','week '+(lw+1),zone(low)==='groen'?'gT':zone(low)==='oranje'?'oT':'rT')+card('rood','Dagen onder minimum',S.rood)+card('oranje','Kwetsbare dagen',S.oranje)+card('open','Diensten blijven open',op)+card('vrij','Keer op vrije dag',S.uitR)+card('ruim','Ruim bezet',ruim.length,ruim.length?'meer O-diensten dan nodig':'','ruT')+card('ex',nx?'Zonder extra planner':'Met 1 extra planner',alt.rood,'dagen onder minimum');
   detail();
   const per=Object.entries(S.per).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([n,v])=>`${n.startsWith('X')?xName(n).toLowerCase():n} (${v}×)`);
   const who=A.length?A.length>3?`${A.length} planners ziek of met verlof`:A.map(x=>`${x.p} ${x.t==='Z'?'ziek':'met verlof'}`).join(', ').replace(/, ([^,]*)$/,' en $1'):'';
   let s='';
-  if(S.rood){const wr=res.slice(worst*7,worst*7+7);const bits=[];const o=wr.flatMap(x=>x.unf);if(o.length)bits.push(o.length===1?'1 dienst open':`${o.length} diensten open`);const z=wr.filter(x=>!isWe(x.i)&&x.D<O.dHard).length;if(z)bits.push(`${z}× niemand overdag`);s=`Zwaarste week: <b>week ${worst+1}</b> (${bits.join(', ')}).`;}
+  if(S.rood){const wr=res.slice(worst*7,worst*7+7);const bits=[];const o=wr.flatMap(x=>x.unf);if(o.length)bits.push(o.length===1?'1 dienst open':`${o.length} diensten open`);const z=wr.filter(x=>!isWe(x.i)&&x.D<DO().dHard).length;if(z)bits.push(`${z}× niemand overdag`);s=`Zwaarste week: <b>week ${worst+1}</b> (${bits.join(', ')}).`;}
   else s=S.uitR?'Alles blijft bezet, maar alleen met extra inzet.':'Alles bezet, zonder reserve.';
   if(S.uitR)s+=` ${S.uitR}× iemand op een vrije dag${per.length?', vooral '+per.join(' en '):''}.`;
   if(ruim.length){const cnt={};for(const r of ruim){const d=DN[r.i%7];cnt[d]=(cnt[d]||0)+1;}const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
@@ -609,11 +609,11 @@ function rooster(){
     return `<td data-i="${i}" data-n="${n}" class="c ${cl}${chg?' chg':''}${f&&f[2]==='R'?' fromR':''}${c==='R'||c==='O'?colc(i):''}" title="${n.startsWith('X')?xName(n):n}, ${DN[i%7]} week ${Math.floor(i/7)+1}${chg?(f&&f[2]==='R'?': komt op vrije dag':': dienst overgenomen'):''}">${c==='R'?'':k}</td>`;});
   if(!ro.Jan)h+=row('Jan',()=>'<td class="c k-Z">Z</td>');
   h+=row('Open',i=>`<td class="op">${res[i].unf.map(u=>`<i title="Blijft open">${{N:'N',V:'V',L:'L',C:'C',W:'W'}[u]}</i>`).join('')}</td>`);
-  h+=row('Dag',i=>isWe(i)?'<td></td>':`<td class="dc${res[i].D<O.dHard?' zero':res[i].D<O.dNorm||res[i].De<O.dNorm?' low':res[i].D>=O.dNorm+2?' hi':''}" title="${res[i].D} O-diensten, ${res[i].De} vóór 10:00">${res[i].D}</td>`);
+  h+=row('Dag',i=>isWe(i)?'<td></td>':`<td class="dc${res[i].D<DO().dHard?' zero':res[i].D<DO().dNorm||res[i].De<DO().dNorm?' low':res[i].D>=DO().dNorm+2?' hi':''}" title="${res[i].D} O-diensten, ${res[i].De} vóór 10:00">${res[i].D}</td>`);
   document.getElementById('rg').innerHTML=h+'</tbody>';
   const S=summ(res,a*7,b*7),bits=[];const op=res.slice(a*7,b*7).flatMap(x=>x.unf.map(u=>({N:'nacht',V:'vroeg',L:'laat',C:'avondwaak',W:'weekend-waak'})[u]+` (${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1})`));
   if(op.length)bits.push('Blijft open: '+op.join(', ')+'.');
-  const z=res.slice(a*7,b*7).filter(x=>!isWe(x.i)&&x.D<O.dHard).map(x=>`${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1}`);if(z.length)bits.push('Geen O-dienst op '+z.join(', ')+'.');
+  const z=res.slice(a*7,b*7).filter(x=>!isWe(x.i)&&x.D<DO().dHard).map(x=>`${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1}`);if(z.length)bits.push('Geen O-dienst op '+z.join(', ')+'.');
   if(S.uitR)bits.push(`${S.uitR} keer komt iemand op een vrije dag.`);
   document.getElementById('wn').innerHTML=`<b>In deze weken:</b> ${S.rood} ${S.rood===1?'dag':'dagen'} in de gevarenzone, ${S.oranje} kwetsbaar. `+(bits.join(' ')||'Alles is bezet zonder extra inzet.');
 }
@@ -638,15 +638,15 @@ function minbez(){
 let openCard=null;
 const SLN={N:'nacht',V:'vroeg',L:'laat',C:'avondwaak',W:'weekend-waak'};
 const dlab=i=>{const dt=new Date(2027,0,4+i);return `${DN[i%7]} ${dt.getDate()}-${dt.getMonth()+1} · wk ${Math.floor(i/7)+1}`;};
-function why(r){const w=[];if(r.unf.length)w.push('open: '+r.unf.map(u=>SLN[u]).join(', '));if(!isWe(r.i)&&r.D<O.dHard)w.push('geen O-dienst');
+function why(r){const w=[];if(r.unf.length)w.push('open: '+r.unf.map(u=>SLN[u]).join(', '));if(!isWe(r.i)&&r.D<DO().dHard)w.push('geen O-dienst');
   for(const f of r.filled)if(f[2]==='R')w.push(`${f[1].startsWith('X')?xName(f[1]).toLowerCase():f[1]} komt op vrije dag voor ${SLN[f[0]]}`);
-  if(!isWe(r.i)&&r.D>=O.dHard&&r.D<O.dNorm)w.push(`maar ${r.D} O-dienst`);else if(!isWe(r.i)&&r.D>=O.dNorm&&r.De<O.dNorm)w.push(`vóór 10:00 maar ${r.De} O-dienst`);
+  if(!isWe(r.i)&&r.D>=DO().dHard&&r.D<DO().dNorm)w.push(`maar ${r.D} O-dienst`);else if(!isWe(r.i)&&r.D>=DO().dNorm&&r.De<DO().dNorm)w.push(`vóór 10:00 maar ${r.De} O-dienst`);
   if(r.i in HOL)w.push(HOL[r.i]);return w.join(' · ');}
 function detail(){const el=document.getElementById('det');if(!openCard){el.hidden=true;return;}el.hidden=false;let t='',items=[];
   if(openCard==='rood'){t='Dagen onder minimum';items=res.filter(r=>r.col==='rood').map(r=>[r.i,'r',why(r)]);}
   else if(openCard==='oranje'){t='Kwetsbare dagen';items=res.filter(r=>r.col==='oranje').map(r=>[r.i,'o',why(r)]);}
   else if(openCard==='open'){t='Diensten die open blijven';items=res.filter(r=>r.unf.length).map(r=>[r.i,'r',r.unf.map(u=>SLN[u]).join(', ')+' blijft open']);}
-  else if(openCard==='ruim'){t='Werkdagen met meer O-diensten dan nodig';items=res.filter(r=>!isWe(r.i)&&r.D>=O.dNorm+2).map(r=>[r.i,'u',`<b>${r.D} O-diensten</b>, ${r.D-O.dNorm} meer dan gewenst`]);}
+  else if(openCard==='ruim'){t='Werkdagen met meer O-diensten dan nodig';items=res.filter(r=>!isWe(r.i)&&r.D>=DO().dNorm+2).map(r=>[r.i,'u',`<b>${r.D} O-diensten</b>, ${r.D-DO().dNorm} meer dan gewenst`]);}
   else if(openCard==='vrij'){t='Wie komt er op een vrije dag';items=res.flatMap(r=>r.filled.filter(f=>f[2]==='R').map(f=>[r.i,'o',`<b>${f[1].startsWith('X')?xName(f[1]):f[1]}</b> draait ${SLN[f[0]]}`]));}
   else if(openCard==='low'){t='Weken met minder dan 7 beschikbare planners';items=rg(0,NW).map(w=>[w,avail(w,ex)]).filter(x=>x[1]<7).map(([w,n])=>[w*7,n===6?'o':'r',`<b>${n} planners</b> beschikbaar (${n===6?'kwetsbaar':'onder minimum'})`]);}
   const c={r:'var(--r)',o:'var(--o)',u:'var(--ru)'};
@@ -718,20 +718,21 @@ function concl(){const a6=s6(''),b6=s6('A');
    `<div style="--kc:var(--g)"><b>Met een extra planner</b><p>${maxX?`Er blijft hooguit <strong>${maxX} dag</strong> tekort over.`:'<strong>In elk scenario opgelost</strong>: geen dagen tekort.'} Eén uitvaller voor onbepaalde tijd is dan ${verdictTxt(b6[1])}.</p></div>`+
    `<div class="adv" style="--kc:var(--acc)"><b>Advies</b><p>Met Jan erbij heeft het proefrooster precies één planner reserve. Die reserve vangt één uitvaller op, maar niet twee tegelijk of uitval in combinatie met verlof. Zolang Jan ziek is, draait het team op het minimum van 7 en is elke extra uitvaller direct kwetsbaar: regel voor die periode een tijdelijke extra planner. Spreek daarnaast af: maximaal 2 planners tegelijk met verlof, zeker in de zomer, en geen vroege dienst na een waakdienst.</p></div>`;}
 const q1=y=>summ(runAbs([],exKey(0,0,y)).res,0,91).oranje;
-const ruimN=e=>runAbs([],e).res.filter(r=>!isWe(r.i)&&r.i<182&&r.D>=O.dNorm+2).length;
+const ruimN=e=>runAbs([],e).res.filter(r=>!isWe(r.i)&&r.i<182&&r.D>=DO().dNorm+2).length;
 const verdictTxt=r=>vd(r)[0].toLowerCase();
 
 let pick=null;
 const CODEN={N:'nacht (23–07)',V:'vroeg (07–15:30)','L+C':'laat + avondwaak (10:30–23)',L:'laat (10:30–19)',C:'avondwaak (19–23)',W:'weekend-waak (07–23)','V+C':'vroeg + avondwaak',O:'O-dienst (zelf te bepalen)',R:'vrij'};
 const nmN=n=>n.startsWith('X')?xName(n):n;
+const DO=()=>OMODE==='dag'?O:{...O,dHard:0,dNorm:0};
 const SLB={N:'Nacht',V:'Vroeg',L:'Laat',C:'Avondwaak',W:'Weekend-waak'};
 function todo(i){const r=res[i],we=isWe(i),items=[];
   for(const u of r.unf){const o=suggest(i,u);items.push(`<li class="t-r"><b>${SLB[u]} staat open.</b> ${o.length?o.map((x,k)=>(k?'Of: ':'')+x.txt).join('<br>'):'Niemand kan inspringen zonder een regel te breken: inhuur of overwerk nodig.'}</li>`);}
-  for(const f of r.filled){if(f[2]!=='R')continue;const used=new Set(r.filled.map(x=>x[1])),o=suggest(i,f[0]).filter(x=>!used.has(x.n)&&!used.has(x.b)&&x.sc<0.5),spare=r.D>O.dNorm;
+  for(const f of r.filled){if(f[2]!=='R')continue;const used=new Set(r.filled.map(x=>x[1])),o=suggest(i,f[0]).filter(x=>!used.has(x.n)&&!used.has(x.b)&&x.sc<0.5),spare=r.D>DO().dNorm;
     items.push(`<li class="t-o"><b>${nmN(f[1])} komt op een vrije dag</b> voor ${SLN[f[0]]}. ${o.length?(spare?'Beter: ':'Alternatief (kost een O-dienst): ')+o[0].txt+'.':'Geen oplossing zonder vrije dag; spreek compensatie af.'}</li>`);}
-  if(!we&&r.D<O.dNorm){const w=Math.floor(i/7),dr=rg(w*7,w*7+5).filter(j=>j!==i&&res[j]&&!isWe(j)&&res[j].D>O.dNorm).sort((a,b)=>res[b].D-res[a].D);
-    items.push(`<li class="t-${r.D<O.dHard?'r':'o'}"><b>${r.D?'Maar '+r.D+' O-dienst':'Geen O-dienst'}</b> (gewenst ${O.dNorm}). ${dr.length?`Schuif een O-dienst van ${DN[dr[0]%7].toLowerCase()} (${res[dr[0]].D} O-diensten) naar deze dag.`:'Vraag iemand met een vrije dag, of zet een extra planner op deze dag.'}</li>`);}
-  if(!we&&r.D>=O.dNorm+2)items.push(`<li class="t-u"><b>${r.D-O.dNorm} O-dienst${r.D-O.dNorm>1?'en':''} meer dan nodig.</b> Hier is ruimte: plan verlof, cursus of overleg op deze dag.</li>`);
+  if(!we&&r.D<DO().dNorm){const w=Math.floor(i/7),dr=rg(w*7,w*7+5).filter(j=>j!==i&&res[j]&&!isWe(j)&&res[j].D>DO().dNorm).sort((a,b)=>res[b].D-res[a].D);
+    items.push(`<li class="t-${r.D<DO().dHard?'r':'o'}"><b>${r.D?'Maar '+r.D+' O-dienst':'Geen O-dienst'}</b> (gewenst ${DO().dNorm}). ${dr.length?`Schuif een O-dienst van ${DN[dr[0]%7].toLowerCase()} (${res[dr[0]].D} O-diensten) naar deze dag.`:'Vraag iemand met een vrije dag, of zet een extra planner op deze dag.'}</li>`);}
+  if(!we&&r.D>=DO().dNorm+2)items.push(`<li class="t-u"><b>${r.D-DO().dNorm} O-dienst${r.D-DO().dNorm>1?'en':''} meer dan nodig.</b> Hier is ruimte: plan verlof, cursus of overleg op deze dag.</li>`);
   const w=Math.floor(i/7),wk=rg(w*7,w*7+7).filter(j=>j!==i&&res[j]&&res[j].col!=='groen');
   const wd=rg(w*7,w*7+7).filter(j=>res[j]),vr=wd.reduce((t,j)=>t+res[j].filled.filter(f=>f[2]==='R').length,0),op=wd.reduce((t,j)=>t+res[j].unf.length,0),vl=[...new Set(A.filter(x=>x.t==='VL'&&x.a<w*7+7&&x.b>w*7).map(x=>x.p))];
   const adv=(vr||op)?`<p class="wadv"><b>Advies week ${w+1}:</b> ${op?op+' dienst'+(op>1?'en':'')+' open':''}${op&&vr?', ':''}${vr?vr+'× iemand op een vrije dag':''}. ${vl.length?`Kijk of het verlof van ${vl.join(' en ')} kan schuiven, of zet een extra planner in.`:'Zet voor deze week een extra planner in, of schuif verlof van collega\'s die week weg.'}</p>`:'';
@@ -763,7 +764,7 @@ function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.
   const rows=(we?[['N','Nacht'],['W','Waak']]:[['N','Nacht'],['V','Vroeg'],['L','Laat + avondwaak'],['O','O-dienst']]).map(([k,l])=>{
     const who=names.filter(n=>{const c=ro[n][i],sl=slots(c,i);return k==='O'?c==='O':k==='L'?(sl.includes('L')||sl.includes('C')):sl.includes(k);}).map(n=>`<b>${nmN(n)}</b>${tag(n,k)}`);
     const open=r.unf.some(u=>k==='L'?(u==='L'||u==='C'):u===k);
-    return `<tr><td>${l}</td><td>${who.join(', ')||''}${open?'<span class="tg" style="background:var(--rB);color:var(--rT)">blijft open</span>':''}${k==='O'&&r.D>=O.dNorm+2?` <span class="tg" style="background:var(--ruB);color:var(--ruT)">${r.D-O.dNorm} meer dan gewenst</span>`:''}${k==='O'&&r.D<O.dNorm?` <span class="tg" style="background:var(--${r.D<O.dHard?'rB':'oB'});color:var(--${r.D<O.dHard?'rT':'oT'})">${r.D} van ${O.dNorm} gewenst</span>`:''}</td></tr>`;}).join('');
+    return `<tr><td>${l}</td><td>${who.join(', ')||''}${open?'<span class="tg" style="background:var(--rB);color:var(--rT)">blijft open</span>':''}${k==='O'&&r.D>=DO().dNorm+2?` <span class="tg" style="background:var(--ruB);color:var(--ruT)">${r.D-DO().dNorm} meer dan gewenst</span>`:''}${k==='O'&&r.D<DO().dNorm?` <span class="tg" style="background:var(--${r.D<DO().dHard?'rB':'oB'});color:var(--${r.D<DO().dHard?'rT':'oT'})">${r.D} van ${DO().dNorm} gewenst</span>`:''}</td></tr>`;}).join('');
   const off=names.filter(n=>ro[n][i]==='A'&&n!=='Yasmine').map(nmN).concat(ro.Jan?[]:['Jan']);
   let right='';
   if(pick.n){const n=pick.n,c=ro[n][i],b=roster(ND,parseEx(ex))[n][i];
