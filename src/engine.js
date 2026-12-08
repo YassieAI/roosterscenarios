@@ -35,7 +35,11 @@ function topUp(ro,nd){const sv=OMODE;OMODE='dag';
   for(const n of Object.keys(ro)){const r=ro[n];
     for(let w=0;w*7<nd;w++){const a=w*7,b=Math.min(nd,a+7);if(r.slice(a,b).includes('A'))continue;
       let c=0;for(let i=a;i<b;i++)if(HRS.has(r[i])&&!(r[i]==='O'&&isWe(i)))c++;
-      for(let i=a;i<b&&c<5;i++){if(isWe(i)||r[i]!=='R')continue;r[i]='O';if(restOk(r,i)&&consecOk(r,i)&&(i+1>=nd||restOk(r,i+1)))c++;else r[i]='R';}}}
+      for(let i=a;i<b&&c<5;i++){if(isWe(i)||r[i]!=='R')continue;r[i]='O';if(restOk(r,i)&&consecOk(r,i)&&(i+1>=nd||restOk(r,i+1)))c++;else r[i]='R';}}
+    // inhalen: gemiddeld 5 diensten (40 uur) per kwartaal; hooguit 7 diensten in een week
+    for(const [qa,qb] of [[0,91],[91,182],[182,nd]]){const wks=[];let need=0;
+      for(let w=qa/7;w*7<Math.min(qb,nd);w++){const a=w*7,b=Math.min(nd,a+7);if(r.slice(a,b).includes('A'))continue;let c=0;for(let i=a;i<b;i++)if(HRS.has(r[i])&&!(r[i]==='O'&&isWe(i)))c++;need+=5-c;wks.push([w,c]);}
+      for(const [w,c0] of wks){let c=c0;if(need<=0)break;for(let i=w*7;i<w*7+7&&i<nd&&need>0&&c<7;i++){if(isWe(i)||r[i]!=='R')continue;r[i]='O';if(restOk(r,i)&&consecOk(r,i)&&(i+1>=nd||restOk(r,i+1))){c++;need--;}else r[i]='R';}}}}
   OMODE=sv;}
 function bertPlan(ro,nd){const B=ro.Bert;
   for(let i=0;i<nd;i++){if(i%7>=5||B[i]!=='O')continue;const p=i>0?B[i-1]:'R';B[i]=(p==='L+C'||p==='C'||p==='L2')?'L2':'V2';}
