@@ -6,7 +6,7 @@ const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='O
 const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R',P:'V2',Q:'L2'};
 const NTRAP=['VVNNNRR','QPVQRNN','NNRVKRR','QQPQVCR','PKQPQRC','QPKQPRR'],NT7='PQPQPRR',NBERT='KQPKQRR';
 const HOL={84:'2e Paasdag',113:'Koningsdag',122:'Hemelvaartsdag',133:'2e Pinksterdag'};
-const WORKC=new Set(['N','V','L','L+C','V+C','C','O','V2','L2']);
+const WORKC=new Set(['N','V','L','L+C','V+C','C','O','V2','L2','PJ']);
 const LATE=new Set(['L+C','V+C','C']);
 const isWe=i=>i%7>=5||(i in HOL);
 function roster(nd,extra){
@@ -32,7 +32,7 @@ function roster(nd,extra){
   if(HMODE==='40')topUp(ro,nd);
   return ro;
 }
-const HRS=new Set(['N','V','L','L+C','V+C','O','V2','L2']);
+const HRS=new Set(['N','V','L','L+C','V+C','O','V2','L2','PJ']);
 function topUp(ro,nd){const sv=OMODE;OMODE='dag';
   for(const n of Object.keys(ro)){const r=ro[n];
     for(let w=0;w*7<nd;w++){const a=w*7,b=Math.min(nd,a+7);if(r.slice(a,b).includes('A'))continue;
@@ -56,6 +56,7 @@ function blocks(code,i,prev){
     case 'N':return[[b+23,b+31]];case 'V':return[[b+7,b+15.5]];case 'L':return[[b+10.5,b+19]];
     case 'L+C':return[[b+10.5,b+23]];case 'V+C':return[[b+7,b+15.5],[b+19,b+23]];
     case 'C':return W?[[b+7,b+23]]:[[b+19,b+23]];
+    case 'PJ':return W?[]:[[b+8,b+16.5]];
     case 'V2':return W?[]:[[b+7,b+15.5]];case 'L2':return W?[]:[[b+10.5,b+19]];
     case 'O':if(W||OMODE==='flex')return[];return[[b+(LATE.has(prev)?10:8),b+16.5]];
   }return[];
