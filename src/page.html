@@ -101,6 +101,9 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 .kp button:focus-visible{outline:2px solid var(--sel)}
 .kp button::after{content:"›";position:absolute;right:12px;top:10px;color:var(--mut)}
 .bld{display:grid;gap:14px;margin:14px 0 0}
+.r2{display:grid!important;grid-template-columns:100px minmax(0,1fr);align-items:center}.r2 .bl{width:auto!important;margin:0}
+.grp{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--acc)}.more{border-top:1px solid var(--line);padding-top:10px}
 .br{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .bl{width:100%;font-size:13px;font-weight:600;color:var(--mut)}
 .pk{display:flex;flex-wrap:wrap;gap:6px}
@@ -186,17 +189,24 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <h2>Scenario samenstellen</h2><p class="mut" style="margin:0">Kies per regel wat er gebeurt; alles rekent direct mee.</p>
 <div class="bld">
 <div id="pre" hidden></div>
-<div class="br"><span class="bl">Rooster</span><span class="seg2" id="rsg"><button data-rm="proef">proefrooster</button><button data-rm="nieuw">nieuw voorstel (geen O-diensten)</button></span></div>
-<div class="br"><span class="bl">Jan</span><span class="seg2" id="jsg"><button data-j="-1">werkt</button><button data-j="0">ziek</button><button data-j="13">beter na Q1 (wk 14)</button></span><span class="per2">of terug vanaf week <input id="jw" type="number" min="2" max="35" aria-label="Jan terug vanaf week"></span></div>
+<div class="br r2"><span class="bl">Rooster</span><span class="seg2" id="rsg"><button data-rm="proef">proefrooster</button><button data-rm="nieuw">nieuw voorstel</button></span></div>
+<div class="grp">
+<div class="br r2"><span class="bl">Jan</span><span class="seg2" id="jsg"><button data-j="-1">werkt</button><button data-j="0">ziek</button><button data-j="13">beter na Q1</button></span></div>
+<div class="br r2"><span class="bl">Yasmine</span><span class="seg2" id="ysg"><button data-y="0">stopt nu</button><button data-y="13">t/m Q1</button><button data-y="26">t/m wk 26</button></span></div>
+<div class="br r2"><span class="bl">Extra planner</span><span class="seg2" id="xsg"><button data-xn="0">geen</button><button data-xn="1">1</button><button data-xn="2">2</button></span><b id="xn" hidden>0</b></div>
+</div>
 <div class="br"><span class="bl">Ziek</span><div class="pk" id="pkZ"></div><span class="per2">vanaf wk <input id="zA" type="number" min="1" max="35" aria-label="ziek vanaf week"> · <input id="zN" type="number" min="1" max="35" aria-label="aantal weken ziek"> weken <label class="ob"><input type="checkbox" id="zO"> onbepaalde tijd</label></span></div>
 <div class="br"><span class="bl">Verlof</span><div class="pk" id="pkV"></div><span class="per2">vanaf wk <input id="vA" type="number" min="1" max="35" aria-label="verlof vanaf week"> · <input id="vN" type="number" min="1" max="26" aria-label="aantal weken verlof"> weken</span></div>
-<div class="br"><span class="bl">Yasmine vertrekt</span><span class="seg2" id="ysg"><button data-y="0">nu</button><button data-y="13">na Q1 (wk 13)</button><button data-y="26">na week 26</button></span><span class="per2">of werkt t/m week <input id="yw" type="number" min="0" max="35" aria-label="Yasmine werkt tot en met week"></span></div>
-<div class="br only-proef"><span class="bl">O-diensten per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span></div>
+<details class="more"><summary>Meer instellingen</summary><div class="bld">
+<div class="br"><span class="bl">Precieze weken</span><span class="per2">Jan terug vanaf week <input id="jw" type="number" min="2" max="35" aria-label="Jan terug vanaf week"></span><span class="per2">Yasmine werkt t/m week <input id="yw" type="number" min="0" max="35" aria-label="Yasmine werkt tot en met week"></span><span class="per2" id="xwrap">extra planner vanaf week <input id="xw" type="number" min="1" max="35" value="1" aria-label="extra planner vanaf week"></span></div>
+<div class="br"><span class="bl">Extra planner inzetten als</span><span class="mut" id="xtxt"></span></div>
 <div class="br only-proef"><span class="bl">O-diensten</span><span class="seg2" id="osg"><button data-o="dag">zelf te bepalen</button><button data-o="flex">geen O-dienst, wel inzetbaar</button></span><span class="mut" id="otxt"></span></div>
+<div class="br only-proef"><span class="bl">O-diensten per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span></div>
 <div class="br only-proef"><span class="bl">Bert</span><span class="seg2" id="bsg"><button data-bm="pr">zoals proefrooster</button><button data-bm="v1">voorstel 1: 2e vroeg/laat</button><button data-bm="v2">voorstel 2: + weekend-waak</button></span><span class="mut" id="btxt"></span></div>
-<div class="br"><span class="bl">Extra planners</span><span class="seg2" id="xsg"><button data-xn="0">geen</button><button data-xn="1">1 extra</button><button data-xn="2">2 extra</button><button data-xn="3">3 extra</button></span><b id="xn" hidden>0</b><span class="per2" id="xwrap">vanaf wk <input id="xw" type="number" min="1" max="35" value="1" aria-label="extra planner vanaf week"> · onbepaalde tijd</span><span class="mut" id="xtxt"></span></div>
+</div></details>
 </div>
 </div>
+
 <div class="wrap" id="ov"><h2>Scenario's in één oogopslag</h2><p class="jan"><span class="av0">Ja</span><span id="janb"></span></p><p class="mut" style="margin:0">Strookje = 35 weken. Klik meerdere kaarten aan om ze te combineren.</p><div class="ovg" id="ovg"></div></div>
 </div>
 <div class="wrap" id="imp">
@@ -589,7 +599,7 @@ function builder(){
   {const s=OCAP.join()===OSTD.join()?'std':OCAP.every(v=>v===OCAP[0])?String(OCAP[0]):'';document.querySelectorAll('#ocp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cp===s));}
   document.querySelectorAll('#osg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===OMODE));document.querySelectorAll('#rsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===RMODE));document.querySelectorAll('.only-proef').forEach(x=>x.style.display=RMODE==='nieuw'?'none':'');document.querySelectorAll('#bsg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===BMODE));document.getElementById('btxt').textContent={pr:'L+C waar de trap geen laat heeft, verder O-diensten',v1:'40 uur: L+C waar nodig, verder 2e vroeg of 2e laat (inzetbaar bij uitval)',v2:'als voorstel 1, plus om de week een weekend-waak (neemt die over van de trap)'}[BMODE];
   document.getElementById('otxt').textContent={dag:'planner kiest zelf de tijden; telt mee als bezetting overdag',flex:'geen vaste O-dienst; die dagen blijven werkdagen en zijn direct inzetbaar bij uitval (geen vrije dag)',off:'geen O-diensten meer en die dagen worden echt vrij: invallen kan alleen op een vrije dag'}[OMODE];
-  document.getElementById('xn').textContent=nx;document.querySelectorAll('#xsg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.xn===nx));document.getElementById('xwrap').style.display=nx?'':'none';document.getElementById('xw').value=xw+1;document.getElementById('xtxt').innerHTML=nx?`<span class="seg2" id="xmode"><button data-m="0" aria-pressed="${!x24}">dagreserve</button><button data-m="1" aria-pressed="${x24}">in 24x7-rooster</button></span>`:'';
+  document.getElementById('xn').textContent=nx;document.querySelectorAll('#xsg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.xn===nx));document.getElementById('xwrap').style.display=nx?'':'none';document.getElementById('xw').value=xw+1;document.getElementById('xtxt').innerHTML=nx?`<span class="seg2" id="xmode"><button data-m="0" aria-pressed="${!x24}">dagreserve</button><button data-m="1" aria-pressed="${x24}">in 24x7-rooster</button></span>`:'kies eerst een extra planner';
 }
 document.getElementById('sam').addEventListener('click',e=>{
   const b=e.target.closest('.pk button');if(b){const p=b.dataset.p,t=b.dataset.t;const i=A.findIndex(x=>x.p===p&&x.t===t);
