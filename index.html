@@ -61,6 +61,7 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 .cong b{display:block;font-size:14px;margin-bottom:4px}
 .cong p{margin:0;font-size:13px;color:var(--mut);line-height:1.45}
 .cong strong{color:var(--ink)}
+.advl{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
 .adv{grid-column:1/-1;background:#f8fafb;border-top:1px solid var(--line)!important;border-left:4px solid var(--acc)!important}
 @media(max-width:1000px){.cong{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.cong{grid-template-columns:minmax(0,1fr)}}
@@ -802,7 +803,33 @@ function concl(){const a6=s6(''),b6=s6('A');
    `<div style="--kc:var(--o)"><b>Jan ziek t/m Q1</b><p>Past${a6[0].o>0?', maar <strong>zonder reserve</strong>':''}: met 7 planners is ${nl(a6[0].o,0)}% van de dagen kwetsbaar. Valt er daarnaast nog iemand uit, dan is <strong>${nl(a6[1].o,0)}% van de dagen kwetsbaar</strong> en draait het team ${nl(a6[1].ux)} extra diensten per week.</p></div>`+
    `<div style="--kc:var(--${maxR?'r':'o'})"><b>Uitval, verlof en zomer</b><p>${maxR?`Hier wordt het krap: tot <strong>${maxR} dag${maxR>1?'en':''} tekort</strong> (${worst}).`:'Alles blijft bezet.'} Het team moet tot <strong>${maxU} keer</strong> extra komen op een vrije dag.</p></div>`+
    `<div style="--kc:var(--g)"><b>Met een extra planner</b><p>${maxX?`Er blijft hooguit <strong>${maxX} dag</strong> tekort over.`:'<strong>In elk scenario opgelost</strong>: geen dagen tekort.'} Eén uitvaller voor onbepaalde tijd is dan ${verdictTxt(b6[1])}.</p></div>`+
-   `<div class="adv" style="--kc:var(--acc)"><b>Advies</b><p>${maxR?`Met Jan erbij heeft het proefrooster één planner reserve. Die vangt één uitvaller op, maar bij uitval in combinatie met verlof blijven er diensten open (tot ${maxR} dagen). `:`Met Jan erbij blijven in alle scenario's alle diensten bezet, maar alleen doordat collega's tot ${maxU} keer op een vrije dag komen. `}Zolang Jan ziek is, draait het team met 7 planners: dan is er maar ${7-zmin()} reserve. Overweeg voor die periode een tijdelijke extra planner. Spreek daarnaast af: maximaal 2 planners tegelijk met verlof, zeker in de zomer, en geen vroege dienst na een waakdienst. Laat de O-dienst bestaan: dat is de reserve waarmee gaten worden opgevuld zonder dat iemand op een vrije dag komt.</p></div>`;}
+   `<div class="adv" style="--kc:var(--acc)"><b>Advies</b><p class="mut" style="margin:0 0 6px">Past zich aan aan je keuzes bij Samenstellen en het gekozen scenario.</p><ul class="advl">${advies(V,maxR,maxU,maxX)}</ul></div>`;}
+
+function advies(V,maxR,maxU,maxX){const L=[],cur=summ(res),zA=V.find(x=>x.p.id==='zA'),zB=V.find(x=>x.p.id==='zB');
+  const team=7+(jw===-1?1:0)+(yU?1:0)+nx,res7=team-zmin();
+  // 1. gekozen scenario
+  if(A.length||jw!==-1){const wk=[...new Set(res.filter(r=>r.unf.length).map(r=>Math.floor(r.i/7)+1))];
+    if(cur.rood)L.push(`<b>Gekozen scenario:</b> er blijven op ${cur.rood} dag${cur.rood>1?'en':''} diensten open (week ${wk.slice(0,6).join(', ')}). ${nx?'Ook met '+nx+' extra planner'+(nx>1?'s':'')+' lukt het niet. ':''}Regel hier inhuur of schuif verlof.`);
+    else if(cur.uitR){const top=Object.entries(cur.per).sort((a,b)=>b[1]-a[1])[0];L.push(`<b>Gekozen scenario:</b> alles blijft bezet, maar collega's komen ${cur.uitR}× op een vrije dag${top?`, vooral ${nmN(top[0])} (${top[1]}×)`:''}. Spreek compensatie af${cur.uitR>=10&&!nx?' of zet een tijdelijke extra planner in':''}.`);}
+    else L.push('<b>Gekozen scenario:</b> alles blijft bezet zonder extra inzet. Geen actie nodig.');}
+  // 2. Jan / team
+  if(jw===0)L.push(`<b>Jan:</b> zolang Jan ziek is, draait het team met 7 planners en is er ${7-zmin()} reserve. ${nx?'De extra planner vangt dat op.':'Zet voor die periode een tijdelijke extra planner in.'}`);
+  else if(jw>0)L.push(`<b>Jan:</b> tot en met week ${jw} is het team krap (7 planners). ${nx?'':'Een tijdelijke extra planner tot week '+jw+' is genoeg.'}`);
+  else L.push(`<b>Team:</b> met Jan erbij heeft het team ${res7} planner${res7===1?'':'s'} reserve. Dat vangt één uitvaller op; bij twee tegelijk of uitval plus verlof wordt het krap.`);
+  if(!yU)L.push(jw===-1?'<b>Yasmine:</b> in deze berekening is Yasmine al weg. Zolang Jan meedraait, is er geen vervanger nodig.':'<b>Yasmine:</b> Yasmine is weg en Jan is (nog) ziek. Zonder vervanger draait het team op het minimum.');
+  // 3. scenario's
+  if(maxR)L.push(`<b>Uitval + verlof:</b> in de scenario's blijven tot ${maxR} dag${maxR>1?'en':''} diensten open. ${maxX?'':'Met één extra planner is dat in elk scenario opgelost.'}`);
+  else if(maxU>=10)L.push(`<b>Uitval + verlof:</b> alles blijft bezet, maar collega's komen tot ${maxU}× op een vrije dag. Dat houdt het team niet lang vol.`);
+  if(zA&&zB&&(zA.S.rood>zB.S.rood||zA.S.uitR>zB.S.uitR))L.push(`<b>Zomer:</b> maximaal 2 planners tegelijk met vakantie. Dat scheelt ${zA.S.rood-zB.S.rood>0?(zA.S.rood-zB.S.rood)+' dagen tekort en ':''}${zA.S.uitR-zB.S.uitR}× op een vrije dag.`);
+  // 4. instellingen
+  const capOn=OCAP.some((v,k)=>v<OSTD[k]);
+  if(capOn&&CAPM==='pj')L.push('<b>O-diensten:</b> als O-diensten verdwijnen en ander werk worden, verdwijnt de reserve. Maak er liever een vaste 2e vroeg of 2e laat van.');
+  else if(capOn)L.push('<b>O-diensten:</b> je kunt van de O-diensten af zonder verlies aan dekking, zolang die uren een vaste 2e vroeg of 2e laat worden.');
+  else L.push('<b>O-diensten:</b> houd de O-dienst (of een vaste 2e vroeg/laat) als reserve. Daarmee worden gaten gevuld zonder dat iemand op een vrije dag komt.');
+  if(!DOOR&&jw!==-1)L.push('<b>Trap:</b> laat de trap doorlopen over de kwartaalgrens. Nu krijgen elk kwartaal dezelfde mensen de extra nachtweek.');
+  if(ST){const R=ST.rows,bad=R.filter(x=>x.r).length;L.push(`<b>Stresstest:</b> bij ${SK} tegelijk ziek (${SD} weken) blijven in ${Math.round(bad/R.length*100)}% van de gevallen diensten open.`);}
+  L.push('<b>Altijd:</b> geen vroege dienst na een waakdienst, en minimaal 11 uur rust tussen diensten.');
+  return L.map(x=>`<li>${x}</li>`).join('');}
 const q1=y=>summ(runAbs([],exKey(0,0,y)).res,0,91).oranje;
 const ruimN=e=>runAbs([],e).res.filter(r=>!isWe(r.i)&&r.i<182&&r.D>=DO().dNorm+2).length;
 const verdictTxt=r=>vd(r)[0].toLowerCase();
