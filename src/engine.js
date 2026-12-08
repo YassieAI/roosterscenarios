@@ -82,6 +82,14 @@ const wk=(r,j)=>WORKC.has(r[j])&&!(r[j]==='O'&&isWe(j));
 function consecOk(r,i,mx=7){let c=1,j=i-1;while(j>=0&&wk(r,j)){c++;j--;}j=i+1;while(j<r.length&&wk(r,j)){c++;j++;}return c<=mx;}
 function nightsOk(r,i,mx=5){let c=1,j=i-1;while(j>=0&&r[j]==='N'){c++;j--;}j=i+1;while(j<r.length&&r[j]==='N'){c++;j++;}return c<=mx;}
 const FILL={N:'N',V:'V',L:'L+C',C:'C',W:'C'};
+// realistisch inplannen: niet van een dagdienst direct de nacht in, en 46 uur rust na 3 of meer nachten
+const nBlock=(r,j)=>{let c=0;while(j>=0&&r[j]==='N'){c++;j--;}return c;};
+function realOk(r,i,code){
+  if(code==='N'){const p=i>0?r[i-1]:'R';if(p!=='R'&&p!=='A'&&p!=='N'&&p!=='PJ'&&!(p==='O'&&isWe(i-1)))return false;}
+  if(i>=2&&r[i-1]!=='N'&&r[i-2]==='N'&&nBlock(r,i-2)>=3)return false;
+  if(code==='N'){let e=i;while(e+1<r.length&&r[e+1]==='N')e++;let st=i;while(st-1>=0&&r[st-1]==='N')st--;
+    if(e-st+1>=3&&e+2<r.length&&WORKC.has(r[e+2])&&r[e+2]!=='N'&&!(r[e+2]==='O'&&isWe(e+2)))return false;}
+  return true;}
 function simulate(base,absent,o){
   const ro={};for(const n in base)ro[n]=base[n].slice();
   for(const n in absent)if(ro[n])for(const i of absent[n])if(i<ro[n].length)ro[n][i]='A';
@@ -107,7 +115,7 @@ function simulate(base,absent,o){
         let ch=false;const nx=r[i+1];
         if(code==='N'&&i+1<nd&&RES(nx)&&!isWe(i+1)){r[i+1]='R';ch=true;}else if((code==='L+C'||code==='C')&&nx==='V2'){r[i+1]='L2';ch=true;}
         r[i]=code;
-        const ok=restOk(r,i)&&consecOk(r,i)&&(code!=='N'||nightsOk(r,i));
+        const ok=restOk(r,i)&&consecOk(r,i)&&(code!=='N'||nightsOk(r,i))&&realOk(r,i,code);
         r[i]=cur;if(ch)r[i+1]=nx;
         if(!ok)continue;
         const src=RES(cur)?'O':'R';
