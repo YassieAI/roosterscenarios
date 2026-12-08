@@ -13,7 +13,7 @@ function roster(nd,extra){
   if(extra==='A')extra={n:1,from:0};
   if(extra&&(extra.jan||extra.x24)){
     const order=['P1','P2','P3','P4','P5','P6'];
-    const janOn=w=>extra.jan&&w*7>=extra.jan, xOn=w=>extra.x24&&extra.n&&w*7>=extra.from;
+    const J0=extra.jan==='all'?0:extra.jan,janOn=w=>extra.jan&&w*7>=J0, xOn=w=>extra.x24&&extra.n&&w*7>=extra.from;
     if(extra.jan)ro.P8=Array(nd).fill('A');
     if(extra.x24&&extra.n)ro.X=Array(nd).fill('A');
     for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['P8']:[]),...(xOn(w)?['X']:[])];if(mem.length===6)continue;
