@@ -148,8 +148,8 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <p class="lead">De pagina rekent het proefrooster (week 1–26 van 2027) dag voor dag door. Je kiest hieronder wie er ziek is of verlof heeft. De pagina vult de gaten op volgens vaste regels en laat per dag zien of het rooster rond komt.</p>
 <div class="ex3">
 <div><h3><i class="stp">1</i>Wat moet er elke dag bezet zijn</h3><ul id="needList"></ul></div>
-<div><h3><i class="stp">2</i>Wat gebeurt er bij uitval</h3><ul><li>De dienst gaat eerst naar een collega met een <b>dagdienst</b>. Die kan het makkelijkst schuiven.</li><li>Lukt dat niet, dan komt iemand op een <b>vrije dag</b> (hooguit 1 keer per week).</li><li>Altijd <b>11 uur rust</b> tussen diensten en max. 5 nachten achter elkaar. P7 draait geen nachten.</li><li>Lukt het dan nog niet, dan blijft de dienst <b>open</b>.</li></ul></div>
-<div><h3><i class="stp">3</i>Wat de kleuren betekenen</h3><ul class="kl"><li><span class="pill g">Groen</span>Alles bezet. Niemand hoeft extra te komen.</li><li><span class="pill o">Kwetsbaar</span>Alles bezet, maar alleen doordat iemand op een vrije dag komt of er maar één dagplanner is.</li><li><span class="pill r">Onder minimum</span>Een dienst blijft open, of er is overdag niemand.</li></ul></div>
+<div><h3><i class="stp">2</i>Wat gebeurt er bij uitval</h3><ul><li>De dienst gaat eerst naar een collega met een <b>O-dienst</b> (zelf te bepalen dienst). Die kan het makkelijkst schuiven.</li><li>Lukt dat niet, dan komt iemand op een <b>vrije dag</b> (hooguit 1 keer per week).</li><li>Altijd <b>11 uur rust</b> tussen diensten en max. 5 nachten achter elkaar. P7 draait geen nachten.</li><li>Lukt het dan nog niet, dan blijft de dienst <b>open</b>.</li></ul></div>
+<div><h3><i class="stp">3</i>Wat de kleuren betekenen</h3><ul class="kl"><li><span class="pill g">Groen</span>Alles bezet. Niemand hoeft extra te komen.</li><li><span class="pill o">Kwetsbaar</span>Alles bezet, maar alleen doordat iemand op een vrije dag komt of er overdag maar één planner met een O-dienst is.</li><li><span class="pill r">Onder minimum</span>Een dienst blijft open, of er is overdag niemand met een O-dienst.</li></ul></div>
 </div>
 <h3 class="h3s">Hoeveel planners zijn er minimaal nodig?</h3>
 <div class="calc" id="calc"></div>
@@ -170,8 +170,8 @@ h2{font-size:19px;font-weight:600;margin:0 0 6px}
 <div class="br"><span class="bl">Ziek naast P8</span><div class="pk" id="pkZ"></div><span class="per2">vanaf wk <input id="zA" type="number" min="1" max="35" aria-label="ziek vanaf week"> · <input id="zN" type="number" min="1" max="35" aria-label="aantal weken ziek"> weken <label class="ob"><input type="checkbox" id="zO"> onbepaalde tijd</label></span></div>
 <div class="br"><span class="bl">Verlof</span><div class="pk" id="pkV"></div><span class="per2">vanaf wk <input id="vA" type="number" min="1" max="35" aria-label="verlof vanaf week"> · <input id="vN" type="number" min="1" max="26" aria-label="aantal weken verlof"> weken</span></div>
 <div class="br"><span class="bl">P9 vertrekt</span><span class="seg2" id="ysg"><button data-y="0">nu</button><button data-y="13">na Q1 (wk 13)</button><button data-y="26">na week 26</button></span><span class="per2">of werkt t/m week <input id="yw" type="number" min="0" max="35" aria-label="P9 werkt tot en met week"></span></div>
-<div class="br"><span class="bl">O-mensen per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span></div>
-<div class="br"><span class="bl">O-dagen</span><span class="seg2" id="osg"><button data-o="dag">dagdienst 08–16:30</button><button data-o="flex">zelf bepalen</button><button data-o="off">geen O-dagen</button></span><span class="mut" id="otxt"></span></div>
+<div class="br"><span class="bl">O-diensten per dag</span><span class="ocap" id="ocap"></span><span class="seg2" id="ocp"><button data-cp="std">zoals rooster</button><button data-cp="2">max. 2</button><button data-cp="1">max. 1</button><button data-cp="0">geen</button></span></div>
+<div class="br"><span class="bl">O-diensten</span><span class="seg2" id="osg"><button data-o="dag">zelf te bepalen</button><button data-o="off">geen O-diensten meer</button></span><span class="mut" id="otxt"></span></div>
 <div class="br"><span class="bl">Extra planners</span><span class="stp"><button id="xm" aria-label="Eén extra planner minder">−</button><b id="xn">0</b><button id="xp" aria-label="Eén extra planner meer">+</button></span><span class="per2" id="xwrap">vanaf wk <input id="xw" type="number" min="1" max="35" value="1" aria-label="extra planner vanaf week"> · onbepaalde tijd</span><span class="mut" id="xtxt"></span></div>
 </div>
 </div>
@@ -240,7 +240,7 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 <div class="rs"><table class="rg" id="rg"></table></div>
 <div class="dd" id="dd" hidden></div>
 <p class="wn" id="wn"></p>
-<div class="lg"><span><i class="k-N">N</i>nacht</span><span><i class="k-V">V</i>vroeg</span><span><i class="k-LC">L+C</i>laat + avondwaak</span><span><i class="k-W">W</i>weekend-waak</span><span><i class="k-O">O</i>dagdienst</span><span><i class="k-Z">Z</i>ziek</span><span><i class="k-VL">VL</i>verlof</span><span><i style="outline:2px solid #d4537e;outline-offset:-2px"></i>overgenomen</span><span><i style="background:var(--o);border-radius:50%;width:14px;height:14px;color:#1d1300">+</i>op vrije dag</span><span><i style="background:var(--r);color:#fff">N</i>blijft open</span></div>
+<div class="lg"><span><i class="k-N">N</i>nacht</span><span><i class="k-V">V</i>vroeg</span><span><i class="k-LC">L+C</i>laat + avondwaak</span><span><i class="k-W">W</i>weekend-waak</span><span><i class="k-O">O</i>zelf te bepalen</span><span><i class="k-Z">Z</i>ziek</span><span><i class="k-VL">VL</i>verlof</span><span><i style="outline:2px solid #d4537e;outline-offset:-2px"></i>overgenomen</span><span><i style="background:var(--o);border-radius:50%;width:14px;height:14px;color:#1d1300">+</i>op vrije dag</span><span><i style="background:var(--r);color:#fff">N</i>blijft open</span></div>
 </div>
 
 <style>
@@ -295,12 +295,12 @@ table.t6{border-collapse:collapse;width:100%;font-size:14px}
 <tr><td data-l="">Nachten per jaar</td><td data-l="Huidig">±51</td><td data-l="Proef">56–68</td><td><span class="pill r">10–35% meer</span></td></tr>
 <tr><td data-l="">Nachten achter elkaar</td><td data-l="Huidig">5 (ma–vr) + 2 weekend</td><td data-l="Proef">2–3</td><td><span class="pill g">korter</span></td></tr>
 <tr><td data-l="">Werkdagen achter elkaar</td><td data-l="Huidig">vaak 12, één keer 19</td><td data-l="Proef">max. 7</td><td><span class="pill g">beter</span></td></tr>
-<tr><td data-l="">Dagplanners per werkdag</td><td data-l="Huidig">meestal 3–4</td><td data-l="Proef">2–4, do/vr 2</td><td><span class="pill r">krapper</span></td></tr>
+<tr><td data-l="">Planners met O-dienst per werkdag</td><td data-l="Huidig">meestal 3–4</td><td data-l="Proef">2–4, do/vr 2</td><td><span class="pill r">krapper</span></td></tr>
 <tr><td data-l="">Korte rust na waakdienst</td><td data-l="Huidig">23× per jaar</td><td data-l="Proef">±12× per jaar*</td><td><span class="pill g">minder</span></td></tr>
 <tr><td data-l="">Reserve in het weekend</td><td data-l="Huidig">soms achterwacht</td><td data-l="Proef">geen</td><td><span class="pill r">minder</span></td></tr>
 <tr><td data-l="">Weekend-waak za + zo</td><td data-l="Huidig">zelfde persoon</td><td data-l="Proef">twee personen</td><td><span class="pill o">anders</span></td></tr>
 </tbody></table></div>
-<p class="mut" style="margin:6px 0 0">* Als een O-dag na een waakdienst pas om 10:00 begint. Anders 74× per half jaar.</p>
+<p class="mut" style="margin:6px 0 0">* Als een O-dienst na een waakdienst pas om 10:00 begint. Anders 74× per half jaar.</p>
 </div>
 
 <style>
@@ -404,7 +404,7 @@ function kpis(){
   const op=Object.values(S.open).reduce((a,b)=>a+b,0);
   const ruim=OMODE!=='dag'?[]:res.filter(r=>!isWe(r.i)&&r.D>=O.dNorm+2);
   const card=(c,lab,val,sub,col)=>`<button data-c="${c}" aria-expanded="${openCard===c}"><span>${lab}</span><b>${val}</b>${sub?`<small style="color:var(--${col||'mut'})">${sub}</small>`:''}</button>`;
-  document.getElementById('kp').innerHTML=card('low','Laagste bezetting',low+' planners','week '+(lw+1),zone(low)==='groen'?'gT':zone(low)==='oranje'?'oT':'rT')+card('rood','Dagen onder minimum',S.rood)+card('oranje','Kwetsbare dagen',S.oranje)+card('open','Diensten blijven open',op)+card('vrij','Keer op vrije dag',S.uitR)+card('ruim','Ruim bezet',ruim.length,ruim.length?'meer dagplanners dan nodig':'','ruT')+card('ex',nx?'Zonder extra planner':'Met 1 extra planner',alt.rood,'dagen onder minimum');
+  document.getElementById('kp').innerHTML=card('low','Laagste bezetting',low+' planners','week '+(lw+1),zone(low)==='groen'?'gT':zone(low)==='oranje'?'oT':'rT')+card('rood','Dagen onder minimum',S.rood)+card('oranje','Kwetsbare dagen',S.oranje)+card('open','Diensten blijven open',op)+card('vrij','Keer op vrije dag',S.uitR)+card('ruim','Ruim bezet',ruim.length,ruim.length?'meer O-diensten dan nodig':'','ruT')+card('ex',nx?'Zonder extra planner':'Met 1 extra planner',alt.rood,'dagen onder minimum');
   detail();
   const per=Object.entries(S.per).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([n,v])=>`${n.startsWith('X')?xName(n).toLowerCase():n} (${v}×)`);
   const who=A.length?A.length>3?`${A.length} planners ziek of met verlof`:A.map(x=>`${x.p} ${x.t==='Z'?'ziek':'met verlof'}`).join(', ').replace(/, ([^,]*)$/,' en $1'):'';
@@ -413,7 +413,7 @@ function kpis(){
   else s=S.uitR?'Alles blijft bezet, maar alleen met extra inzet.':'Alles bezet, zonder reserve.';
   if(S.uitR)s+=` ${S.uitR}× iemand op een vrije dag${per.length?', vooral '+per.join(' en '):''}.`;
   if(ruim.length){const cnt={};for(const r of ruim){const d=DN[r.i%7];cnt[d]=(cnt[d]||0)+1;}const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-    s+=` Tegelijk staan er op <b>${ruim.length} werkdagen meer dagplanners dan nodig</b>, vooral op ${({Ma:'maandag',Di:'dinsdag',Wo:'woensdag',Do:'donderdag',Vr:'vrijdag'})[top]}.`;}
+    s+=` Tegelijk staan er op <b>${ruim.length} werkdagen meer O-diensten dan nodig</b>, vooral op ${({Ma:'maandag',Di:'dinsdag',Wo:'woensdag',Do:'donderdag',Vr:'vrijdag'})[top]}.`;}
   document.getElementById('story').innerHTML=s;
 }
 function chart(){
@@ -461,11 +461,11 @@ function rooster(){
     return `<td data-i="${i}" data-n="${n}" class="c ${cl}${chg?' chg':''}${f&&f[2]==='R'?' fromR':''}${c==='R'||c==='O'?colc(i):''}" title="${n.startsWith('X')?xName(n):n}, ${DN[i%7]} week ${Math.floor(i/7)+1}${chg?(f&&f[2]==='R'?': komt op vrije dag':': dienst overgenomen'):''}">${c==='R'?'':k}</td>`;});
   if(!ro.P8)h+=row('P8',()=>'<td class="c k-Z">Z</td>');
   h+=row('Open',i=>`<td class="op">${res[i].unf.map(u=>`<i title="Blijft open">${{N:'N',V:'V',L:'L',C:'C',W:'W'}[u]}</i>`).join('')}</td>`);
-  h+=row('Dag',i=>isWe(i)?'<td></td>':`<td class="dc${res[i].D<O.dHard?' zero':res[i].D<O.dNorm||res[i].De<O.dNorm?' low':res[i].D>=O.dNorm+2?' hi':''}" title="${res[i].D} dagplanners, ${res[i].De} vóór 10:00">${res[i].D}</td>`);
+  h+=row('Dag',i=>isWe(i)?'<td></td>':`<td class="dc${res[i].D<O.dHard?' zero':res[i].D<O.dNorm||res[i].De<O.dNorm?' low':res[i].D>=O.dNorm+2?' hi':''}" title="${res[i].D} O-diensten, ${res[i].De} vóór 10:00">${res[i].D}</td>`);
   document.getElementById('rg').innerHTML=h+'</tbody>';
   const S=summ(res,a*7,b*7),bits=[];const op=res.slice(a*7,b*7).flatMap(x=>x.unf.map(u=>({N:'nacht',V:'vroeg',L:'laat',C:'avondwaak',W:'weekend-waak'})[u]+` (${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1})`));
   if(op.length)bits.push('Blijft open: '+op.join(', ')+'.');
-  const z=res.slice(a*7,b*7).filter(x=>!isWe(x.i)&&x.D<O.dHard).map(x=>`${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1}`);if(z.length)bits.push('Geen dagplanner op '+z.join(', ')+'.');
+  const z=res.slice(a*7,b*7).filter(x=>!isWe(x.i)&&x.D<O.dHard).map(x=>`${DN[x.i%7].toLowerCase()} wk ${Math.floor(x.i/7)+1}`);if(z.length)bits.push('Geen O-dienst op '+z.join(', ')+'.');
   if(S.uitR)bits.push(`${S.uitR} keer komt iemand op een vrije dag.`);
   document.getElementById('wn').innerHTML=`<b>In deze weken:</b> ${S.rood} ${S.rood===1?'dag':'dagen'} in de gevarenzone, ${S.oranje} kwetsbaar. `+(bits.join(' ')||'Alles is bezet zonder extra inzet.');
 }
@@ -477,8 +477,8 @@ function minbez(){
   const offW=p=>A.some(x=>x.p===p&&x.a<w0*7+7&&x.b>w0*7);
   const capable=t=>[...PEOPLE.filter(p=>t!=='N'||p!=='P7'),...(w0<yU?['P9']:[]),...(jw&&w0>=jw?['P8']:[]),...rg(0,Math.max(0,nX(ex,w0)-(w0<yU?1:0))).map(k=>k?'X'+(k+1):'X')];
   const card=(lab,t,need,txt)=>{const c=capable(t),n=c.filter(p=>!offW(p)).length;return `<div><span>${lab}</span><b>${n} van ${c.length}</b> beschikbaar in week ${w0+1}<br><span>nodig: ${need} per dag${txt?', '+txt:''}</span></div>`;};
-  document.getElementById('mbx').innerHTML=card('Nacht','N',O.N,'P7 draait geen nachten')+card('Vroeg','V',O.V)+card('Laat + avondwaak','L',O.L)+card('Weekend-waak','W',O.W)+`<div><span>Dagdienst</span><b>minimaal ${O.dHard}, gewenst ${O.dNorm}</b><br><span>vóór 10:00 telt alleen wie niet uit een waakdienst komt</span></div>`;
-  document.getElementById('needList').innerHTML=`<li><b>Ma–vr:</b> nacht (23–07), vroeg (07–15:30) en laat + avondwaak (10:30–23), elk ${O.N}</li><li><b>Weekend en feestdagen:</b> nacht en waakdienst (07–23), elk ${O.W}</li><li><b>Dagplanners</b> (08–16:30): minimaal ${O.dHard}, liefst ${O.dNorm}</li>`;
+  document.getElementById('mbx').innerHTML=card('Nacht','N',O.N,'P7 draait geen nachten')+card('Vroeg','V',O.V)+card('Laat + avondwaak','L',O.L)+card('Weekend-waak','W',O.W)+`<div><span>O-dienst</span><b>minimaal ${O.dHard}, gewenst ${O.dNorm}</b><br><span>vóór 10:00 telt alleen wie niet uit een waakdienst komt</span></div>`;
+  document.getElementById('needList').innerHTML=`<li><b>Ma–vr:</b> nacht (23–07), vroeg (07–15:30) en laat + avondwaak (10:30–23), elk ${O.N}</li><li><b>Weekend en feestdagen:</b> nacht en waakdienst (07–23), elk ${O.W}</li><li><b>O-dienst</b> (zelf te bepalen dienst, overdag): minimaal ${O.dHard}, liefst ${O.dNorm} planners</li>`;
   const tot=5*(O.N+O.V+O.L)+2*(O.N+O.W)+5*O.dNorm,c6=s6('');
   document.getElementById('calc').innerHTML=`<div class="eq"><span><b>${tot}</b> diensten per week</span><span>÷ 5 diensten per planner</span><span>= <b>${Math.ceil(tot/5)}</b> planners op papier</span></div><p class="hint">In de praktijk zijn het er <b>7</b>: na een nacht of waakdienst moet iemand rust hebben, en P7 draait geen nachten. Daardoor kan niet iedereen elke dienst overnemen.</p><div class="zz"><span class="pill g">7 of meer: voldoende</span><span class="pill o">6: kwetsbaar, het team draait ${nl(c6[1].ux)} extra diensten per week</span><span class="pill r">5 of minder: diensten blijven open</span></div>`;
   if(!thrDone){const f=[['N','Nacht'],['V','Vroeg'],['L','Laat'],['W','Weekend-waak'],['dHard','Dag minimaal'],['dNorm','Dag gewenst'],['maxExtra','Extra diensten p.p./week']];
@@ -490,15 +490,15 @@ function minbez(){
 let openCard=null;
 const SLN={N:'nacht',V:'vroeg',L:'laat',C:'avondwaak',W:'weekend-waak'};
 const dlab=i=>{const dt=new Date(2027,0,4+i);return `${DN[i%7]} ${dt.getDate()}-${dt.getMonth()+1} · wk ${Math.floor(i/7)+1}`;};
-function why(r){const w=[];if(r.unf.length)w.push('open: '+r.unf.map(u=>SLN[u]).join(', '));if(!isWe(r.i)&&r.D<O.dHard)w.push('geen dagplanner');
+function why(r){const w=[];if(r.unf.length)w.push('open: '+r.unf.map(u=>SLN[u]).join(', '));if(!isWe(r.i)&&r.D<O.dHard)w.push('geen O-dienst');
   for(const f of r.filled)if(f[2]==='R')w.push(`${f[1].startsWith('X')?xName(f[1]).toLowerCase():f[1]} komt op vrije dag voor ${SLN[f[0]]}`);
-  if(!isWe(r.i)&&r.D>=O.dHard&&r.D<O.dNorm)w.push(`maar ${r.D} dagplanner`);else if(!isWe(r.i)&&r.D>=O.dNorm&&r.De<O.dNorm)w.push(`vóór 10:00 maar ${r.De} dagplanner`);
+  if(!isWe(r.i)&&r.D>=O.dHard&&r.D<O.dNorm)w.push(`maar ${r.D} O-dienst`);else if(!isWe(r.i)&&r.D>=O.dNorm&&r.De<O.dNorm)w.push(`vóór 10:00 maar ${r.De} O-dienst`);
   if(r.i in HOL)w.push(HOL[r.i]);return w.join(' · ');}
 function detail(){const el=document.getElementById('det');if(!openCard){el.hidden=true;return;}el.hidden=false;let t='',items=[];
   if(openCard==='rood'){t='Dagen onder minimum';items=res.filter(r=>r.col==='rood').map(r=>[r.i,'r',why(r)]);}
   else if(openCard==='oranje'){t='Kwetsbare dagen';items=res.filter(r=>r.col==='oranje').map(r=>[r.i,'o',why(r)]);}
   else if(openCard==='open'){t='Diensten die open blijven';items=res.filter(r=>r.unf.length).map(r=>[r.i,'r',r.unf.map(u=>SLN[u]).join(', ')+' blijft open']);}
-  else if(openCard==='ruim'){t='Werkdagen met meer dagplanners dan nodig';items=res.filter(r=>!isWe(r.i)&&r.D>=O.dNorm+2).map(r=>[r.i,'u',`<b>${r.D} dagplanners</b>, ${r.D-O.dNorm} meer dan gewenst`]);}
+  else if(openCard==='ruim'){t='Werkdagen met meer O-diensten dan nodig';items=res.filter(r=>!isWe(r.i)&&r.D>=O.dNorm+2).map(r=>[r.i,'u',`<b>${r.D} O-diensten</b>, ${r.D-O.dNorm} meer dan gewenst`]);}
   else if(openCard==='vrij'){t='Wie komt er op een vrije dag';items=res.flatMap(r=>r.filled.filter(f=>f[2]==='R').map(f=>[r.i,'o',`<b>${f[1].startsWith('X')?xName(f[1]):f[1]}</b> draait ${SLN[f[0]]}`]));}
   else if(openCard==='low'){t='Weken met minder dan 7 beschikbare planners';items=rg(0,NW).map(w=>[w,avail(w,ex)]).filter(x=>x[1]<7).map(([w,n])=>[w*7,n===6?'o':'r',`<b>${n} planners</b> beschikbaar (${n===6?'kwetsbaar':'onder minimum'})`]);}
   const c={r:'var(--r)',o:'var(--o)',u:'var(--ru)'};
@@ -519,7 +519,7 @@ function builder(){
   document.getElementById('ocap').innerHTML=['Ma','Di','Wo','Do','Vr'].map((d,k)=>`<label>${d}<input type="number" min="0" max="${OSTD[k]}" value="${OCAP[k]}" data-cap="${k}" class="${OCAP[k]<OSTD[k]?'chg':''}" aria-label="maximaal aantal O-mensen op ${d}"></label>`).join('');
   {const s=OCAP.join()===OSTD.join()?'std':OCAP.every(v=>v===OCAP[0])?String(OCAP[0]):'';document.querySelectorAll('#ocp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cp===s));}
   document.querySelectorAll('#osg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===OMODE));
-  document.getElementById('otxt').textContent={dag:'telt mee als dagbezetting',flex:'reserve zonder vaste tijden; dagbezetting telt niet mee',off:'O-dagen zijn vrij'}[OMODE];
+  document.getElementById('otxt').textContent={dag:'planner kiest zelf de tijden; telt mee als bezetting overdag',flex:'reserve zonder vaste tijden; bezetting overdag telt niet mee',off:'stel je voor: geen O-diensten meer, die dagen worden vrij'}[OMODE];
   document.getElementById('xn').textContent=nx;document.getElementById('xwrap').style.display=nx?'':'none';document.getElementById('xw').value=xw+1;document.getElementById('xtxt').innerHTML=nx?`<span class="seg2" id="xmode"><button data-m="0" aria-pressed="${!x24}">dagreserve</button><button data-m="1" aria-pressed="${x24}">in 24x7-rooster</button></span>`:'';
 }
 document.getElementById('sam').addEventListener('click',e=>{
@@ -537,7 +537,7 @@ document.getElementById('sam').addEventListener('change',e=>{const id=e.target.i
 
 const DESC={leeg:'P8 is ziek. Verder is iedereen er.',
  ['3a']:'P8 is ziek. Daarnaast is P3 6 weken ziek (week 2–7). P3 draait ook nachten.',
- ['3b']:'P8 is ziek. Daarnaast zijn P6 en P7 6 weken ziek (week 9–14). P7 draait de meeste dagdiensten.',
+ ['3b']:'P8 is ziek. Daarnaast zijn P6 en P7 6 weken ziek (week 9–14). P7 draait de meeste O-diensten.',
  ['4']:'P8, P6 en P7 ziek (week 9–14). Daarbovenop heeft P2 2 weken verlof (week 10–11) en P1 3 dagen (week 10).',
  zA:'P8 is ziek. Iedereen 2 weken zomervakantie (P7 3) in week 28–33. In week 31–33 zijn er 3 tegelijk weg.',
  zB:'P8 is ziek. Dezelfde zomervakantie, gespreid over week 27–34. Nooit meer dan 2 tegelijk weg.'};
@@ -565,19 +565,19 @@ function concl(){const a6=s6(''),b6=s6('A');
    `<div style="--kc:var(--o)"><b>Nog 1 uitvaller, onbepaalde tijd</b><p>Kwetsbaar. <strong>${nl(a6[1].o,0)}% van de dagen</strong> is krap en het team draait elke week ${nl(a6[1].ux)} extra diensten. Dat is niet lang vol te houden.</p></div>`+
    `<div style="--kc:var(--r)"><b>2 uitvallers of uitval + verlof</b><p>Past niet. Diensten blijven open: tot <strong>${maxR} dagen tekort</strong> in één scenario. Met 5 planners is ${nl(a6[2].r,0)}% van de dagen onder minimum.</p></div>`+
    `<div style="--kc:var(--g)"><b>Met een 8e planner</b><p>Past. Dat kan een vervanger voor P9 zijn, of P8 die terugkomt in het 24x7-rooster. In elk scenario blijft er hooguit <strong>${maxX} dag</strong> tekort over, en 1 uitvaller voor onbepaalde tijd is dan <strong>${verdictTxt(b6[1])}</strong>.</p></div>`+
-   `<div class="adv" style="--kc:var(--acc)"><b>Advies</b><p>Het proefrooster heeft precies genoeg mensen voor een week zonder uitval. Zodra er naast P8 iemand uitvalt, is een 8e planner nodig. Dat kan op twee manieren: een vervanger voor P9, of P8 die beter is en weer meedraait in het 24x7-rooster. Komt P8 in week 2 terug, dan blijft er in elk scenario hooguit 2 dagen tekort over; komt hij pas na Q1 terug, dan zijn week 1–13 nog kwetsbaar. Blijft P9 tot eind Q1, dan zijn er in week 1–13 ${q1(13)} kwetsbare dagen in plaats van ${q1(0)}; vanaf week 14 is een 8e planner nodig. Eén is genoeg: met twee extra staan er in de uitgangssituatie op ${ruimN('n2f0')} van de 130 werkdagen meer dagplanners dan nodig. Spreek daarnaast af: maximaal 2 planners tegelijk met verlof, en geen vroege dienst na een waakdienst.</p></div>`;}
+   `<div class="adv" style="--kc:var(--acc)"><b>Advies</b><p>Het proefrooster heeft precies genoeg mensen voor een week zonder uitval. Zodra er naast P8 iemand uitvalt, is een 8e planner nodig. Dat kan op twee manieren: een vervanger voor P9, of P8 die beter is en weer meedraait in het 24x7-rooster. Komt P8 in week 2 terug, dan blijft er in elk scenario hooguit 2 dagen tekort over; komt hij pas na Q1 terug, dan zijn week 1–13 nog kwetsbaar. Blijft P9 tot eind Q1, dan zijn er in week 1–13 ${q1(13)} kwetsbare dagen in plaats van ${q1(0)}; vanaf week 14 is een 8e planner nodig. Eén is genoeg: met twee extra staan er in de uitgangssituatie op ${ruimN('n2f0')} van de 130 werkdagen meer O-diensten dan nodig. Spreek daarnaast af: maximaal 2 planners tegelijk met verlof, en geen vroege dienst na een waakdienst.</p></div>`;}
 const q1=y=>summ(runAbs([],exKey(0,0,y)).res,0,91).oranje;
 const ruimN=e=>runAbs([],e).res.filter(r=>!isWe(r.i)&&r.i<182&&r.D>=O.dNorm+2).length;
 const verdictTxt=r=>vd(r)[0].toLowerCase();
 
 let pick=null;
-const CODEN={N:'nacht (23–07)',V:'vroeg (07–15:30)','L+C':'laat + avondwaak (10:30–23)',L:'laat (10:30–19)',C:'avondwaak (19–23)',W:'weekend-waak (07–23)','V+C':'vroeg + avondwaak',O:'dagdienst (O)',R:'vrij'};
+const CODEN={N:'nacht (23–07)',V:'vroeg (07–15:30)','L+C':'laat + avondwaak (10:30–23)',L:'laat (10:30–19)',C:'avondwaak (19–23)',W:'weekend-waak (07–23)','V+C':'vroeg + avondwaak',O:'O-dienst (zelf te bepalen)',R:'vrij'};
 const nmN=n=>n.startsWith('X')?xName(n):n;
 function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.i]){el.hidden=true;return;}el.hidden=false;
   const i=pick.i,r=res[i],names=Object.keys(ro),we=isWe(i),dt=new Date(2027,0,4+i);
   const pl={groen:['Voldoende','gB','gT'],oranje:['Kwetsbaar','oB','oT'],rood:['Onder minimum','rB','rT']}[r.col];
-  const tag=(n,k)=>{const f=r.filled.find(x=>x[1]===n&&(k==='L'?(x[0]==='L'||x[0]==='C'):x[0]===k));return f?(f[2]==='R'?'<span class="tg" style="background:var(--oB);color:var(--oT)">op vrije dag</span>':'<span class="tg" style="background:#e2f3fb;color:#0b5f8f">was dagdienst</span>'):'';};
-  const rows=(we?[['N','Nacht'],['W','Waak']]:[['N','Nacht'],['V','Vroeg'],['L','Laat + avondwaak'],['O','Dagdienst']]).map(([k,l])=>{
+  const tag=(n,k)=>{const f=r.filled.find(x=>x[1]===n&&(k==='L'?(x[0]==='L'||x[0]==='C'):x[0]===k));return f?(f[2]==='R'?'<span class="tg" style="background:var(--oB);color:var(--oT)">op vrije dag</span>':'<span class="tg" style="background:#e2f3fb;color:#0b5f8f">was O-dienst</span>'):'';};
+  const rows=(we?[['N','Nacht'],['W','Waak']]:[['N','Nacht'],['V','Vroeg'],['L','Laat + avondwaak'],['O','O-dienst']]).map(([k,l])=>{
     const who=names.filter(n=>{const c=ro[n][i],sl=slots(c,i);return k==='O'?c==='O':k==='L'?(sl.includes('L')||sl.includes('C')):sl.includes(k);}).map(n=>`<b>${nmN(n)}</b>${tag(n,k)}`);
     const open=r.unf.some(u=>k==='L'?(u==='L'||u==='C'):u===k);
     return `<tr><td>${l}</td><td>${who.join(', ')||''}${open?'<span class="tg" style="background:var(--rB);color:var(--rT)">blijft open</span>':''}${k==='O'&&r.D>=O.dNorm+2?` <span class="tg" style="background:var(--ruB);color:var(--ruT)">${r.D-O.dNorm} meer dan gewenst</span>`:''}${k==='O'&&r.D<O.dNorm?` <span class="tg" style="background:var(--${r.D<O.dHard?'rB':'oB'});color:var(--${r.D<O.dHard?'rT':'oT'})">${r.D} van ${O.dNorm} gewenst</span>`:''}</td></tr>`;}).join('');
@@ -610,11 +610,11 @@ function tryPut(n,i,code){const r=ro[n],old=r[i];r[i]=code;const g=minGap(r,i),c
   if(cs>7){iss.push(`${cs} dagen achter elkaar`);sc+=2;}
   if(ns>5){iss.push(`${ns} nachten op rij`);sc+=3;}
   if(old==='R'&&weekExtra(n,i)>=O.maxExtra){iss.push('2e extra dienst deze week');sc+=1;}
-  if(old==='O')iss.push('valt uit als dagplanner');
+  if(old==='O')iss.push('valt weg als O-dienst');
   return {sc,iss};}
 function suggest(i,s){const code=FILL[s],names=Object.keys(ro),out=[];
   for(const n of names){const c=ro[n][i];if(c==='A')continue;
-    if(c==='O'||c==='R'){const t=tryPut(n,i,code);if(t)out.push({sc:t.sc+(c==='R'?0.5:0),txt:`<b>${nmN(n)}</b> ${c==='R'?'komt op een vrije dag':'zet zijn dagdienst om'}`+(t.iss.length?` <span class="mut">(${t.iss.join(', ')})</span>`:'')});continue;}
+    if(c==='O'||c==='R'){const t=tryPut(n,i,code);if(t)out.push({sc:t.sc+(c==='R'?0.5:0),txt:`<b>${nmN(n)}</b> ${c==='R'?'komt op een vrije dag':'zet zijn O-dienst om'}`+(t.iss.length?` <span class="mut">(${t.iss.join(', ')})</span>`:'')});continue;}
     const own=c==='C'&&isWe(i)?'C':c;if(!['N','V','L+C','C','L'].includes(own)||own===code)continue;
     const old=ro[n][i];ro[n][i]=code;const a=tryPut(n,i,code);
     let best=null;if(a&&a.sc===0)for(const q of names){const cq=ro[q][i];if(q===n||(cq!=='O'&&cq!=='R'))continue;const b=tryPut(q,i,own);if(b&&b.sc===0){best=q;break;}}
