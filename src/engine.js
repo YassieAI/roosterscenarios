@@ -1,6 +1,6 @@
 const ACT=['John','Samuel','Kevin','Amarali','Miloe','Femke','Bert'];
 const NIGHT_OK=new Set(['John','Samuel','Kevin','Amarali','Miloe','Femke','X','Jan']);
-let OMODE='dag',BMODE='pr',HMODE='pr',RMODE='proef';
+let OMODE='dag',BMODE='pr',HMODE='pr',RMODE='proef',DOOR=false;
 const RES=c=>c==='O'||c==='V2'||c==='L2';
 const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='OOOOORR',BERTW='KOOOKRR';
 const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R',P:'V2',Q:'L2'};
@@ -14,12 +14,12 @@ function roster(nd,extra){
   for(const n of ACT){ro[n]=[];for(let i=0;i<nd;i++)ro[n].push(DEC[BASE[n][i%182]]);}
   if(extra==='A')extra={n:1,from:0};
   const NW_=RMODE==='nieuw';
-  if(NW_||(extra&&(extra.jan||extra.x24))){extra=extra||{};
+  if(NW_||DOOR||(extra&&(extra.jan||extra.x24))){extra=extra||{};
     const order=['John','Samuel','Kevin','Amarali','Miloe','Femke'];
     const J0=extra.jan==='all'?0:extra.jan,janOn=w=>extra.jan&&w*7>=J0, xOn=w=>extra.x24&&extra.n&&w*7>=extra.from;
     if(extra.jan)ro.Jan=Array(nd).fill('A');
     if(extra.x24&&extra.n)ro.X=Array(nd).fill('A');
-    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['Jan']:[]),...(xOn(w)?['X']:[])];if(mem.length===6&&!NW_)continue;
+    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['Jan']:[]),...(xOn(w)?['X']:[])];if(mem.length===6&&!NW_&&!DOOR)continue;
       const L=mem.length;
       mem.forEach((p,k)=>{const t=(k+w)%L,pat=NW_?(t<6?NTRAP[t]:NT7):(t<6?TRAP[t]:TRES);for(let d=0;d<7&&w*7+d<nd;d++)ro[p][w*7+d]=DEC[pat[d]];});
       for(let d=0;d<7&&w*7+d<nd;d++)ro.Bert[w*7+d]=DEC[(NW_?NBERT:BERTW)[d]];}
