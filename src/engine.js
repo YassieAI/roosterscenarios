@@ -1,0 +1,114 @@
+const ACT=['P1','P2','P3','P4','P5','P6','P7'];
+const NIGHT_OK=new Set(['P1','P2','P3','P4','P5','P6','X','P8']);
+let OMODE='dag';
+const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='OOOOORR',BERTW='KOOOKRR';
+const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R'};
+const HOL={84:'2e Paasdag',113:'Koningsdag',122:'Hemelvaartsdag',133:'2e Pinksterdag'};
+const WORKC=new Set(['N','V','L','L+C','V+C','C','O']);
+const LATE=new Set(['L+C','V+C','C']);
+const isWe=i=>i%7>=5||(i in HOL);
+function roster(nd,extra){
+  const ro={};
+  for(const n of ACT){ro[n]=[];for(let i=0;i<nd;i++)ro[n].push(DEC[BASE[n][i%182]]);}
+  if(extra==='A')extra={n:1,from:0};
+  if(extra&&(extra.jan||extra.x24)){
+    const order=['P1','P2','P3','P4','P5','P6'];
+    const janOn=w=>extra.jan&&w*7>=extra.jan, xOn=w=>extra.x24&&extra.n&&w*7>=extra.from;
+    if(extra.jan)ro.P8=Array(nd).fill('A');
+    if(extra.x24&&extra.n)ro.X=Array(nd).fill('A');
+    for(let w=0;w*7<nd;w++){const mem=[...order,...(janOn(w)?['P8']:[]),...(xOn(w)?['X']:[])];if(mem.length===6)continue;
+      const L=mem.length;
+      mem.forEach((p,k)=>{const t=(k+w)%L,pat=t<6?TRAP[t]:TRES;for(let d=0;d<7&&w*7+d<nd;d++)ro[p][w*7+d]=DEC[pat[d]];});
+      for(let d=0;d<7&&w*7+d<nd;d++)ro.P7[w*7+d]=DEC[BERTW[d]];}
+    if(extra.x24&&extra.n)extra={...extra,n:extra.n-1,skipX:true};
+  }
+  if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.P9=y;}
+  if(extra&&extra.n){for(let k=0;k<extra.n;k++){const x=[];for(let i=0;i<nd;i++)x.push(i<extra.from?'A':(i%7<5?'O':'R'));const kk=k+(extra.skipX?1:0);ro[kk?'X'+(kk+1):'X']=x;}}
+  return ro;
+}
+function blocks(code,i,prev){
+  const b=i*24,W=isWe(i);
+  switch(code){
+    case 'N':return[[b+23,b+31]];case 'V':return[[b+7,b+15.5]];case 'L':return[[b+10.5,b+19]];
+    case 'L+C':return[[b+10.5,b+23]];case 'V+C':return[[b+7,b+15.5],[b+19,b+23]];
+    case 'C':return W?[[b+7,b+23]]:[[b+19,b+23]];
+    case 'O':if(W||OMODE==='flex')return[];return[[b+(LATE.has(prev)?10:8),b+16.5]];
+  }return[];
+}
+function slots(code,i){
+  if(i in HOL&&['V','L','L+C','V+C','C'].includes(code))return['W'];
+  const W=isWe(i),s=[];
+  if(code==='N')s.push('N');
+  if(code==='V'||code==='V+C')s.push('V');
+  if(code==='L'||code==='L+C')s.push('L');
+  if(code==='C'||code==='L+C'||code==='V+C')s.push(W?'W':'C');
+  return s;
+}
+function ivs(r,i){if(i<0||i>=r.length)return[];return blocks(r[i],i,i>0?r[i-1]:'R');}
+function restOk(r,i){
+  const seq=[];
+  for(const j of[i-1,i,i+1]){const bl=ivs(r,j);if(bl.length)seq.push([Math.min(...bl.map(x=>x[0])),Math.max(...bl.map(x=>x[1]))]);}
+  seq.sort((a,b)=>a[0]-b[0]);
+  for(let k=1;k<seq.length;k++)if(seq[k][0]-seq[k-1][1]<11)return false;
+  return true;
+}
+const wk=(r,j)=>WORKC.has(r[j])&&!(r[j]==='O'&&isWe(j));
+function consecOk(r,i,mx=7){let c=1,j=i-1;while(j>=0&&wk(r,j)){c++;j--;}j=i+1;while(j<r.length&&wk(r,j)){c++;j++;}return c<=mx;}
+function nightsOk(r,i,mx=5){let c=1,j=i-1;while(j>=0&&r[j]==='N'){c++;j--;}j=i+1;while(j<r.length&&r[j]==='N'){c++;j++;}return c<=mx;}
+const FILL={N:'N',V:'V',L:'L+C',C:'C',W:'C'};
+function simulate(base,absent,o){
+  const ro={};for(const n in base)ro[n]=base[n].slice();
+  for(const n in absent)if(ro[n])for(const i of absent[n])if(i<ro[n].length)ro[n][i]='A';
+  const names=Object.keys(ro),nd=ro[names[0]].length,res=[],load={},xw={};
+  for(const n of names)load[n]=0;
+  for(let i=0;i<nd;i++){
+    const W=isWe(i),have={N:0,V:0,L:0,C:0,W:0};
+    for(const n of names)for(const s of slots(ro[n][i],i))have[s]++;
+    const req=W?{N:o.N,W:o.W}:{N:o.N,V:o.V,L:o.L,C:o.C};
+    const def={};for(const s in req)def[s]=Math.max(0,req[s]-have[s]);
+    const tasks=[];
+    if(!W)while(def.L>0&&def.C>0){tasks.push(['L','L+C']);def.L--;def.C--;}
+    for(const s of Object.keys(req))for(let k=0;k<def[s];k++)tasks.push([s,FILL[s]]);
+    const filled=[],unf=[];
+    for(const [s,code] of tasks){
+      let best=null;
+      const dcount=W?0:names.filter(n=>ro[n][i]==='O').length;
+      for(const n of names){
+        const r=ro[n],cur=r[i];
+        if(cur!=='O'&&cur!=='R')continue;
+        if(cur==='R'&&(xw[n+'|'+Math.floor(i/7)]||0)>=o.maxExtra)continue;
+        if(code==='N'&&!NIGHT_OK.has(n)&&!n.startsWith('X')&&n!=='P9')continue;
+        let ch=false;
+        if(code==='N'&&i+1<nd&&r[i+1]==='O'&&!isWe(i+1)){r[i+1]='R';ch=true;}
+        r[i]=code;
+        const ok=restOk(r,i)&&consecOk(r,i)&&(code!=='N'||nightsOk(r,i));
+        r[i]=cur;if(ch)r[i+1]='O';
+        if(!ok)continue;
+        const src=cur==='O'?'O':'R';
+        const pr=W?(src==='O'?0:1):(src==='O'&&dcount-1>=o.dNorm?0:(src==='R'?1:2));
+        if(!best||pr<best.pr||(pr===best.pr&&load[n]<best.ld))best={pr,ld:load[n],n,src};
+      }
+      if(best){const r=ro[best.n];r[i]=code;
+        if(code==='N'&&i+1<nd&&r[i+1]==='O'&&!isWe(i+1))r[i+1]='R';
+        load[best.n]++;if(best.src==='R'){const k=best.n+'|'+Math.floor(i/7);xw[k]=(xw[k]||0)+1;}
+        filled.push([s,best.n,best.src]);}
+      else unf.push(s);
+    }
+    const D=W?[]:names.filter(n=>ro[n][i]==='O');
+    const De=D.filter(n=>!(i>0&&LATE.has(ro[n][i-1])));
+    const fromR=filled.filter(f=>f[2]==='R').length;
+    let col;
+    if(unf.length||(!W&&D.length<o.dHard))col='rood';
+    else if(fromR||(!W&&(D.length<o.dNorm||De.length<o.dNorm)))col='oranje';
+    else col='groen';
+    res.push({i,col,unf,filled,D:D.length,De:De.length,avail:names.filter(n=>ro[n][i]!=='A').length});
+  }
+  return{res,ro};
+}
+function summ(res,a=0,b=res.length){
+  const s={rood:0,oranje:0,groen:0,open:{},uitR:0,uitO:0,per:{}};
+  for(const r of res.slice(a,b)){s[r.col]++;for(const u of r.unf)s.open[u]=(s.open[u]||0)+1;
+    for(const f of r.filled){if(f[2]==='R'){s.uitR++;s.per[f[1]]=(s.per[f[1]]||0)+1;}else s.uitO++;}}
+  return s;
+}
+if(typeof module!=='undefined')module.exports={roster,simulate,summ,ACT,HOL};
