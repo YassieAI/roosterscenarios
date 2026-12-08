@@ -1,6 +1,6 @@
 const ACT=['John','Samuel','Kevin','Amarali','Miloe','Femke','Bert'];
 const NIGHT_OK=new Set(['John','Samuel','Kevin','Amarali','Miloe','Femke','X','Jan']);
-let OMODE='dag',BMODE='pr';
+let OMODE='dag',BMODE='pr',HMODE='40';
 const RES=c=>c==='O'||c==='V2'||c==='L2';
 const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='OOOOORR',BERTW='KOOOKRR';
 const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R'};
@@ -26,8 +26,16 @@ function roster(nd,extra){
   if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.Yasmine=y;}
   if(extra&&extra.n){for(let k=0;k<extra.n;k++){const x=[];for(let i=0;i<nd;i++)x.push(i<extra.from?'A':(i%7<5?'O':'R'));const kk=k+(extra.skipX?1:0);ro[kk?'X'+(kk+1):'X']=x;}}
   if(BMODE!=='pr'&&ro.Bert)bertPlan(ro,nd);
+  if(HMODE==='40')topUp(ro,nd);
   return ro;
 }
+const HRS=new Set(['N','V','L','L+C','V+C','O','V2','L2']);
+function topUp(ro,nd){const sv=OMODE;OMODE='dag';
+  for(const n of Object.keys(ro)){const r=ro[n];
+    for(let w=0;w*7<nd;w++){const a=w*7,b=Math.min(nd,a+7);if(r.slice(a,b).includes('A'))continue;
+      let c=0;for(let i=a;i<b;i++)if(HRS.has(r[i])&&!(r[i]==='O'&&isWe(i)))c++;
+      for(let i=a;i<b&&c<5;i++){if(isWe(i)||r[i]!=='R')continue;r[i]='O';if(restOk(r,i)&&consecOk(r,i)&&(i+1>=nd||restOk(r,i+1)))c++;else r[i]='R';}}}
+  OMODE=sv;}
 function bertPlan(ro,nd){const B=ro.Bert;
   for(let i=0;i<nd;i++){if(i%7>=5||B[i]!=='O')continue;const p=i>0?B[i-1]:'R';B[i]=(p==='L+C'||p==='C'||p==='L2')?'L2':'V2';}
   if(BMODE!=='v2')return;
