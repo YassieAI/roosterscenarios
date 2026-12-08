@@ -1,10 +1,11 @@
 const ACT=['John','Samuel','Kevin','Amarali','Miloe','Femke','Bert'];
 const NIGHT_OK=new Set(['John','Samuel','Kevin','Amarali','Miloe','Femke','X','Jan']);
-let OMODE='dag';
+let OMODE='dag',BMODE='pr';
+const RES=c=>c==='O'||c==='V2'||c==='L2';
 const TRAP=['NNNRRRR','OOONNRR','VVOKORR','OKKRRNN','RRVVVRC','OOOOOCR'],TRES='OOOOORR',BERTW='KOOOKRR';
 const DEC={N:'N',V:'V',L:'L',K:'L+C',M:'V+C',C:'C',O:'O',R:'R'};
 const HOL={84:'2e Paasdag',113:'Koningsdag',122:'Hemelvaartsdag',133:'2e Pinksterdag'};
-const WORKC=new Set(['N','V','L','L+C','V+C','C','O']);
+const WORKC=new Set(['N','V','L','L+C','V+C','C','O','V2','L2']);
 const LATE=new Set(['L+C','V+C','C']);
 const isWe=i=>i%7>=5||(i in HOL);
 function roster(nd,extra){
@@ -24,7 +25,15 @@ function roster(nd,extra){
   }
   if(extra&&extra.ys){const y=[];for(let i=0;i<nd;i++)y.push(i<extra.ys?(i%7<5?'O':'R'):'A');ro.Yasmine=y;}
   if(extra&&extra.n){for(let k=0;k<extra.n;k++){const x=[];for(let i=0;i<nd;i++)x.push(i<extra.from?'A':(i%7<5?'O':'R'));const kk=k+(extra.skipX?1:0);ro[kk?'X'+(kk+1):'X']=x;}}
+  if(BMODE!=='pr'&&ro.Bert)bertPlan(ro,nd);
   return ro;
+}
+function bertPlan(ro,nd){const B=ro.Bert;
+  for(let i=0;i<nd;i++){if(i%7>=5||B[i]!=='O')continue;const p=i>0?B[i-1]:'R';B[i]=(p==='L+C'||p==='C'||p==='L2')?'L2':'V2';}
+  if(BMODE!=='v2')return;
+  for(let w=0;w*7+6<nd;w+=2){let d=w*7+5;if(B[d-1]==='L+C')d=w*7+6;
+    const who=Object.keys(ro).find(n=>n!=='Bert'&&ro[n][d]==='C');if(who)ro[who][d]='R';
+    B[d]='C';if(d%7===6&&d+1<nd&&B[d+1]==='V2')B[d+1]='L2';}
 }
 function blocks(code,i,prev){
   const b=i*24,W=isWe(i);
@@ -32,6 +41,7 @@ function blocks(code,i,prev){
     case 'N':return[[b+23,b+31]];case 'V':return[[b+7,b+15.5]];case 'L':return[[b+10.5,b+19]];
     case 'L+C':return[[b+10.5,b+23]];case 'V+C':return[[b+7,b+15.5],[b+19,b+23]];
     case 'C':return W?[[b+7,b+23]]:[[b+19,b+23]];
+    case 'V2':return W?[]:[[b+7,b+15.5]];case 'L2':return W?[]:[[b+10.5,b+19]];
     case 'O':if(W||OMODE==='flex')return[];return[[b+(LATE.has(prev)?10:8),b+16.5]];
   }return[];
 }
@@ -72,10 +82,10 @@ function simulate(base,absent,o){
     const filled=[],unf=[];
     for(const [s,code] of tasks){
       let best=null;
-      const dcount=W?0:names.filter(n=>ro[n][i]==='O').length;
+      const dcount=W?0:names.filter(n=>RES(ro[n][i])).length;
       for(const n of names){
         const r=ro[n],cur=r[i];
-        if(cur!=='O'&&cur!=='R')continue;
+        if(!RES(cur)&&cur!=='R')continue;
         if(cur==='R'&&(xw[n+'|'+Math.floor(i/7)]||0)>=o.maxExtra)continue;
         if(code==='N'&&!NIGHT_OK.has(n)&&!n.startsWith('X')&&n!=='Yasmine')continue;
         let ch=false;
@@ -84,7 +94,7 @@ function simulate(base,absent,o){
         const ok=restOk(r,i)&&consecOk(r,i)&&(code!=='N'||nightsOk(r,i));
         r[i]=cur;if(ch)r[i+1]='O';
         if(!ok)continue;
-        const src=cur==='O'?'O':'R';
+        const src=RES(cur)?'O':'R';
         const pr=W?(src==='O'?0:1):(src==='O'&&dcount-1>=o.dNorm?0:(src==='R'?1:2));
         if(!best||pr<best.pr||(pr===best.pr&&load[n]<best.ld))best={pr,ld:load[n],n,src};
       }
@@ -94,7 +104,7 @@ function simulate(base,absent,o){
         filled.push([s,best.n,best.src]);}
       else unf.push(s);
     }
-    const D=W?[]:names.filter(n=>ro[n][i]==='O');
+    const D=W?[]:names.filter(n=>RES(ro[n][i]));
     const De=D.filter(n=>!(i>0&&LATE.has(ro[n][i-1])));
     const fromR=filled.filter(f=>f[2]==='R').length;
     let col;
