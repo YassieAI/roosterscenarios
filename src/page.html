@@ -619,12 +619,12 @@ function applyPsel(){const [n]=PSEL['3a'],[a,b]=PSEL['3b'],[c,d]=PSEL['4'];
   PRE.find(p=>p.id==='3a').abs=[{p:n,t:'Z',a:wd(2),b:wd(8)}];
   PRE.find(p=>p.id==='3b').abs=[{p:a,t:'Z',a:wd(9),b:wd(15)},{p:b,t:'Z',a:wd(9),b:wd(15)}];
   PRE.find(p=>p.id==='4').abs=[{p:c,t:'Z',a:wd(9),b:wd(15)},{p:d,t:'Z',a:wd(9),b:wd(15)},...[['Samuel',wd(10),wd(12)],['John',wd(10),wd(10,3)]].filter(x=>x[0]!==c&&x[0]!==d).map(x=>({p:x[0],t:'VL',a:x[1],b:x[2]}))];
-  TIT['3a']=`${n} ziek (nachtplanner)`;DESC['3a']=`${n} is 6 weken ziek (week 2–7) en draait ook nachten.`;
-  TIT['3b']=`${a} en ${b} ziek`;DESC['3b']=`${a} en ${b} zijn 6 weken ziek (week 9–14).`;
+  TIT['3a']='1 nachtplanner ziek';DESC['3a']=`${n} is 6 weken ziek (week 2–7) en draait ook nachten.`;
+  TIT['3b']='2 planners ziek';DESC['3b']=`${a} en ${b} zijn 6 weken ziek (week 9–14).`;
   const vl=PRE.find(p=>p.id==='4').abs.filter(x=>x.t==='VL').map(x=>x.p==='Samuel'?'Samuel 2 weken (week 10–11)':'John 3 dagen (week 10)');
-  TIT['4']=`${c} en ${d} ziek + verlof`;DESC['4']=`${c} en ${d} ziek (week 9–14).`+(vl.length?` Daarbovenop verlof: ${vl.join(' en ')}.`:'');}
+  TIT['4']='2 planners ziek + verlof';DESC['4']=`${c} en ${d} ziek (week 9–14).`+(vl.length?` Daarbovenop verlof: ${vl.join(' en ')}.`:'');}
 const pick1=(id,k,opts)=>`<select class="psel" data-pid="${id}" data-k="${k}" aria-label="Kies planner">${opts.map(o=>`<option${PSEL[id][k]===o?' selected':''}>${o}</option>`).join('')}</select>`;
-function pickers(id){if(id==='3a')return `<span class="pks">Wie: ${pick1('3a',0,NPL)}</span>`;if(id==='3b'||id==='4')return `<span class="pks">Wie: ${pick1(id,0,PEOPLE)} en ${pick1(id,1,PEOPLE)}</span>`;return '';}
+function pickers(id){if(id==='3a')return `<span class="pks">Planner: ${pick1('3a',0,NPL)}</span>`;if(id==='3b'||id==='4')return `<span class="pks">Planners: ${pick1(id,0,PEOPLE)} en ${pick1(id,1,PEOPLE)}</span>`;return '';}
 function overview(){applyPsel();document.getElementById('ovg').innerHTML=PRE.map(p=>{const r=runAbs(p.abs,exKey(0,0,0,false,p.jan)).res,S=summ(r),X=summ(runAbs(p.abs,exKey(1,0,0,false,p.jan)).res);
   const wk=rg(0,NW).map(w=>{const c=r.slice(w*7,w*7+7).map(x=>x.col);return c.includes('rood')?'r':c.includes('oranje')?'o':'g';});
   const v=S.rood>=5?['Tekort','rB','rT','var(--r)']:S.rood?['Net niet','oB','oT','var(--o)']:S.uitR?['Alleen met extra inzet','oB','oT','var(--o)']:['Houdt het','gB','gT','var(--g)'];
