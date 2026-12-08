@@ -238,6 +238,10 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 .td li{padding:7px 10px;border-radius:8px;border-left:3px solid var(--line);background:var(--pan)}
 .td li.t-r{border-left-color:var(--r)}.td li.t-o{border-left-color:var(--o)}.td li.t-u{border-left-color:var(--ruBar,#1d9e95)}
 .td .lk{all:unset;cursor:pointer;font-weight:600;color:var(--acc);margin-right:4px}
+.tot{margin-top:16px}.toth{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.toth h3{margin:0}
+.tt{border-collapse:collapse;width:100%;font-size:13px}.tt th{font-size:11.5px;color:var(--mut);font-weight:500;text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+.tt td{padding:6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right}.tt td.hi{background:var(--oB);color:var(--oT);font-weight:700}
+.tt tr.av td{font-weight:600;color:var(--mut);border-bottom:0}.tt .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 .dd .x{all:unset;cursor:pointer;margin-left:auto;color:var(--mut);font-size:13px}
 .dd table{border-collapse:collapse;width:100%;font-size:13px}
 .dd td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -256,6 +260,9 @@ td.col-rood{box-shadow:inset 0 0 0 999px light-dark(rgba(226,75,74,.10),rgba(226
 <div class="rs"><table class="rg" id="rg"></table></div>
 <div class="dd" id="dd" hidden></div>
 <p class="wn" id="wn"></p>
+<div class="tot"><div class="toth"><h3>Belasting per planner</h3><span class="seg2" id="totp"><button data-tp="v">deze 6 weken</button><button data-tp="h">week 1–26</button><button data-tp="a">hele periode (35 wk)</button></span></div>
+<div class="tw"><table class="tt" id="tt"></table></div>
+<p class="mut" style="font-size:12px;margin:6px 0 0">Consignatie = waakdienst: avondwaak ma–vr 19–23 (bij L+C of V+C) en weekend-waak 07–23. Telt het rooster na het opvullen van gaten in dit scenario. Oranje = flink boven het gemiddelde. *Gemiddelde zonder wie ziek of met verlof is; nachten zonder Bert.</p></div>
 <div class="lg"><span><i class="k-N">N</i>nacht</span><span><i class="k-V">V</i>vroeg</span><span><i class="k-LC">L+C</i>laat + avondwaak</span><span><i class="k-W">W</i>weekend-waak</span><span><i class="k-O">O</i>zelf te bepalen</span><span><i class="k-Z">Z</i>ziek</span><span><i class="k-VL">VL</i>verlof</span><span><i style="outline:2px solid #d4537e;outline-offset:-2px"></i>overgenomen</span><span><i style="background:var(--o);border-radius:50%;width:14px;height:14px;color:#1d1300">+</i>op vrije dag</span><span><i style="background:var(--r);color:#fff">N</i>blijft open</span></div>
 </div>
 
@@ -537,7 +544,7 @@ function run(e){const k=JSON.stringify([e,A,O,OMODE,OCAP]);if(memo.has(k))return
 const avail=(w,e)=>{const pe=parseEx(e);const total=7+nX(e,w)+(janWk(e,w)?1:0);let mn=total;for(let d=0;d<7;d++){const i=w*7+d;let n=total;for(const p of PEOPLE)if(A.some(x=>x.p===p&&i>=x.a&&i<x.b))n--;mn=Math.min(mn,n);}return mn;};
 const zone=n=>n>=7?'groen':n===6?'oranje':'rood';
 const nl=(x,d=1)=>x.toFixed(d).replace('.',',');
-function all(){ex=exKey(nx,xw,yU);({res,ro}=run(ex));concl();overview();builder();kpis();chart();timeline();rooster();dayDetail();voorstellen();minbez();}
+function all(){ex=exKey(nx,xw,yU);({res,ro}=run(ex));concl();overview();builder();kpis();chart();timeline();rooster();totals();dayDetail();voorstellen();minbez();}
 function kpis(){
   const S=summ(res),alt=summ(run(exKey(nx?0:1,nx?xw:0,yU)).res);
   let low=99,lw=0;for(let w=0;w<NW;w++){const n=avail(w,ex);if(n<low){low=n;lw=w;}}
@@ -731,6 +738,24 @@ function todo(i){const r=res[i],we=isWe(i),items=[];
   let h=`<h4>Deze dag</h4>`+(items.length?`<ul class="td">${items.join('')}</ul>`:'<p class="mut">Alles bezet volgens het rooster. Niets nodig.</p>');
   h+=`<h4>Rest van week ${w+1}</h4>`+adv+(wk.length?`<ul class="td">${wk.map(j=>`<li class="t-${res[j].col==='rood'?'r':'o'}"><button class="lk" data-day="${j}">${DN[j%7]} ${new Date(2027,0,4+j).getDate()}-${new Date(2027,0,4+j).getMonth()+1}</button> ${why(res[j])}</li>`).join('')}</ul>`:'<p class="mut">De andere dagen zijn in orde.</p>');
   return h+'<p class="mut" style="margin-top:8px">Klik op een vakje van een planner om hem vanaf hier ziek te zetten of verlof te geven.</p>';}
+let TP='h';
+function totals(){const [a,b]=TP==='v'?[w0*7,Math.min(NW,w0+PG)*7]:TP==='h'?[0,182]:[0,ND];
+  const names=Object.keys(ro).filter(n=>n!=='Yasmine'||ro[n].slice(a,b).some(c=>c!=='A'));
+  const rows=names.map(n=>{const r=ro[n].slice(a,b);let N=0,cw=0,cwe=0,we=new Set(),wd=0,vr=0,z=0;
+    r.forEach((c,k)=>{const i=a+k,W=isWe(i);if(c==='A'){z++;return;}if(c==='N')N++;
+      if(c==='L+C'||c==='V+C'||(c==='C'&&!W))cw++;if(c==='C'&&W)cwe++;
+      if(WORKC.has(c)&&!(c==='O'&&W)){wd++;if(i%7>=5)we.add(Math.floor(i/7));}
+      if(res[i]&&res[i].filled.some(f=>f[1]===n&&f[2]==='R'))vr++;});
+    return {n,N,cw,cwe,c:cw+cwe,u:cw*4+cwe*16,we:we.size,wd,vr,z};});
+  const act=rows.filter(r=>r.wd>0&&!r.z),avg=k=>{const g=act.filter(r=>k!=='N'||r.n!=='Bert');return g.reduce((t,r)=>t+r[k],0)/Math.max(1,g.length);};
+  const K=[['N','Nachten'],['cw','Avondwaak ma–vr'],['cwe','Weekend-waak'],['c','Consignatie totaal'],['u','Consignatie-uren'],['we','Weekenden gewerkt'],['wd','Diensten totaal'],['vr','Extra op vrije dag']];
+  const hi=(r,k)=>{const m=avg(k);return r.wd>0&&m>0&&r[k]>=m*1.25&&r[k]-m>=2;};
+  let h='<thead><tr><th>Planner</th>'+K.map(([,l])=>`<th class="n">${l}</th>`).join('')+'<th class="n">Ziek / verlof (dagen)</th></tr></thead><tbody>';
+  for(const r of rows)h+=`<tr><td><span class="dot" style="background:${COL[r.n]||'#999'}"></span>${nmN(r.n)}</td>`+K.map(([k])=>`<td class="n${hi(r,k)?' hi':''}">${r[k]}</td>`).join('')+`<td class="n mut">${r.z||''}</td></tr>`;
+  h+=`<tr class="av"><td title="Zonder planners met ziekte of verlof in deze periode; nachten zonder Bert">Gemiddeld*</td>`+K.map(([k])=>`<td class="n">${nl(avg(k))}</td>`).join('')+'<td></td></tr>';
+  document.getElementById('tt').innerHTML=h+'</tbody>';
+  document.querySelectorAll('#totp button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tp===TP));}
+document.getElementById('totp').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(b){TP=b.dataset.tp;totals();}});
 function dayDetail(){const el=document.getElementById('dd');if(!pick||!res[pick.i]){el.hidden=true;return;}el.hidden=false;
   const i=pick.i,r=res[i],names=Object.keys(ro),we=isWe(i),dt=new Date(2027,0,4+i);
   const pl={groen:['Voldoende','gB','gT'],oranje:['Kwetsbaar','oB','oT'],rood:['Onder minimum','rB','rT']}[r.col];
