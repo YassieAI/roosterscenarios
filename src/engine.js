@@ -89,6 +89,12 @@ function realOk(r,i,code){
   if(i>=2&&r[i-1]!=='N'&&r[i-2]==='N'&&nBlock(r,i-2)>=3)return false;
   if(code==='N'){let e=i;while(e+1<r.length&&r[e+1]==='N')e++;let st=i;while(st-1>=0&&r[st-1]==='N')st--;
     if(e-st+1>=3&&e+2<r.length&&WORKC.has(r[e+2])&&r[e+2]!=='N'&&!(r[e+2]==='O'&&isWe(e+2)))return false;}
+  return weekRestOk(r,i);}
+function wIv(r,d){if(d<0||d>=r.length||r[d]==='C')return[];const b=ivs(r,d);if(r[d]==='L+C'||r[d]==='V+C')return b.map(x=>[x[0],Math.min(x[1],d*24+19)]);return b;}
+function weekRestOk(r,i){{const a=i-i%7;if(a+7>r.length)return true;const s0=a*24,e0=s0+168;const ws=[];for(let d=a-1;d<=a+7;d++)ws.push(...wIv(r,d));ws.sort((x,y)=>x[0]-y[0]);
+    let mx=0,l=s0;for(const w of ws){if(w[1]<=s0||w[0]>=e0)continue;mx=Math.max(mx,w[0]-l);l=Math.max(l,w[1]);}mx=Math.max(mx,e0-l);if(mx>=36)return true;
+    const s1=(a%14===0?a:a-7)*24,e1=s1+336;const w2=[];for(let d=Math.max(0,s1/24-1);d<=Math.min(r.length-1,a+14);d++)w2.push(...wIv(r,d));w2.sort((x,y)=>x[0]-y[0]);
+    let tot=0,l2=s1;for(const w of w2){if(w[1]<=s1||w[0]>=e1)continue;const g=w[0]-l2;if(g>=32)tot+=g;l2=Math.max(l2,w[1]);}if(e1-l2>=32)tot+=e1-l2;if(tot<72)return false;}
   return true;}
 function simulate(base,absent,o){
   const ro={};for(const n in base)ro[n]=base[n].slice();
